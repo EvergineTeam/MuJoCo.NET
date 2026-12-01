@@ -67,7 +67,7 @@ jobs:
           # produce all four RIDs. One file serves osx-x64 and osx-arm64 alike: the RID
           # graph resolves both to the architecture-less `osx` folder.
           echo "::group::osx"
-          wheel=$(curl -fsSL "https://pypi.org/pypi/mujoco/${VERSION}/json" \
+          wheel=$(curl -fsSL "https://pypi.org/pypi/mujoco-core/${VERSION}/json" \
             | python3 -c "import json,sys; print(next(u['url'] for u in json.load(sys.stdin)['urls'] if 'macosx' in u['filename'] and 'arm64' in u['filename']))")
           curl -fsSL "$wheel" -o tmp/mac.whl
           mkdir -p tmp/mac && unzip -q tmp/mac.whl -d tmp/mac

@@ -4,10 +4,10 @@ namespace Evergine.Bindings.MuJoCo
 {
 	public static partial class MuJoCo
 	{
-		public const int mjVERSION_HEADER = 3011000;
+		public const int mjVERSION_HEADER = 4001000;
 		public const double mjMINVAL = 1E-15;
-		public const double mjPI = 3.14159265358979323846;
 		public const double mjMAXVAL = 1E+10;
+		public const double mjPI = 3.14159265358979323846;
 		public const double mjMINMU = 1E-5;
 		public const double mjMINIMP = 0.0001;
 		public const double mjMAXIMP = 0.9999;
@@ -15,7 +15,7 @@ namespace Evergine.Bindings.MuJoCo
 		public const int mjMAXTREEDEPTH = 50;
 		public const int mjMAXFLEXNODES = 27;
 		public const int mjMINAWAKE = 10;
-		public const int mjNEQDATA = 11;
+		public const int mjNEQDATA = 12;
 		public const int mjNDYN = 10;
 		public const int mjNGAIN = 10;
 		public const int mjNBIAS = 10;
@@ -24,6 +24,7 @@ namespace Evergine.Bindings.MuJoCo
 		public const int mjNIMP = 5;
 		public const int mjNPOLY = 2;
 		public const int mjNSENS = 3;
+		public const int mjNDISTCOEF = 8;
 		public const int mjNSOLVER = 200;
 		public const int mjNISLAND = 20;
 		public const int mjNGROUP = 6;

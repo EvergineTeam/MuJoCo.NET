@@ -2,7 +2,7 @@
 
 This repository contains low-level bindings for [MuJoCo](https://github.com/google-deepmind/mujoco) used in [Evergine](https://evergine.com/).
 This binding is generated from the MuJoCo release:
-[https://github.com/google-deepmind/mujoco/releases/tag/3.11.0](https://github.com/google-deepmind/mujoco/releases/tag/3.11.0)
+[https://github.com/google-deepmind/mujoco/releases/tag/4.1.0](https://github.com/google-deepmind/mujoco/releases/tag/4.1.0)
 
 [![CI](https://github.com/EvergineTeam/MuJoCo.NET/actions/workflows/CI.yml/badge.svg)](https://github.com/EvergineTeam/MuJoCo.NET/actions/workflows/CI.yml)
 [![CD](https://github.com/EvergineTeam/MuJoCo.NET/actions/workflows/CD.yml/badge.svg)](https://github.com/EvergineTeam/MuJoCo.NET/actions/workflows/CD.yml)

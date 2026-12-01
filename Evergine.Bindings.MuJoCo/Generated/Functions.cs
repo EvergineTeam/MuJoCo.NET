@@ -12,14 +12,14 @@ namespace Evergine.Bindings.MuJoCo
 		public static extern void mj_defaultVFS(mjVFS* vfs);
 
 		/// <summary>
-		/// Mount a ResourceProvider to handle file operations under the given path; return 0: success,
-		/// 2: repeated name, -1: invalid resource provider.
+		/// Mount a provider to handle file operations under the given path; return 0: success,
+		/// 2: repeated name, -1: invalid provider.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_mountVFS", CallingConvention = CallingConvention.Cdecl)]
 		public static extern int mj_mountVFS(mjVFS* vfs, [MarshalAs(UnmanagedType.LPUTF8Str)] string filepath, mjpResourceProvider* provider);
 
 		/// <summary>
-		/// Unmount a previously mounted ResourceProvider; return 0: success, -1: not found in VFS.
+		/// Unmount a previously mounted provider; return 0: success, -1: not found in VFS.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_unmountVFS", CallingConvention = CallingConvention.Cdecl)]
 		public static extern int mj_unmountVFS(mjVFS* vfs, [MarshalAs(UnmanagedType.LPUTF8Str)] string filename);
@@ -136,7 +136,7 @@ namespace Evergine.Bindings.MuJoCo
 		public static extern mjModel* mj_compile(mjSpec* s, mjVFS* vfs);
 
 		/// <summary>
-		/// Copy real-valued arrays from model to spec; return 1 on success.
+		/// Copy the values which were changed in a model to the spec it was compiled from; return 1 on success.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_copyBack", CallingConvention = CallingConvention.Cdecl)]
 		public static extern int mj_copyBack(mjSpec* s, mjModel* m);
@@ -147,6 +147,25 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_recompile", CallingConvention = CallingConvention.Cdecl)]
 		public static extern int mj_recompile(mjSpec* s, mjVFS* vfs, mjModel* m, mjData* d);
+
+		/// <summary>
+		/// Decode texture id to raw bytes, exactly what compilation would store in tex_data, with
+		/// tex_nchannel channels; embedded textures are copied from the model. The buffer is allocated with
+		/// mju_malloc and freed by the caller; colorspace receives the resolved colorspace (mjtColorSpace).
+		/// Return 0 on success.
+		/// Nullable: width, height, colorspace, error
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mj_loadTexture", CallingConvention = CallingConvention.Cdecl)]
+		public static extern int mj_loadTexture(mjModel* m, int id, byte** data, int* width, int* height, int* colorspace, byte* error, int error_sz);
+
+		/// <summary>
+		/// Copy of m with every by-reference asset loaded into it, as compilation would have stored it.
+		/// Return NULL with error on a file that does not resolve. A hermetic MJB file of a model with
+		/// by-reference assets is mj_embedAssets, then mj_saveModel, then mj_deleteModel.
+		/// Nullable: error
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mj_embedAssets", CallingConvention = CallingConvention.Cdecl)]
+		public static extern mjModel* mj_embedAssets(mjModel* m, byte* error, int error_sz);
 
 		/// <summary>
 		/// Update XML data structures with info from low-level model created with mj_loadXML, save as MJCF.
@@ -263,7 +282,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// Nullable: filename, buffer
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_saveModel", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mj_saveModel(mjModel* m, [MarshalAs(UnmanagedType.LPUTF8Str)] string filename, void* buffer, int buffer_sz);
+		public static extern void mj_saveModel(mjModel* m, [MarshalAs(UnmanagedType.LPUTF8Str)] string filename, void* buffer, long buffer_sz);
 
 		/// <summary>
 		/// Load model from binary MJB file.
@@ -277,7 +296,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// Load model from memory buffer.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_loadModelBuffer", CallingConvention = CallingConvention.Cdecl)]
-		public static extern mjModel* mj_loadModelBuffer(void* buffer, int buffer_sz);
+		public static extern mjModel* mj_loadModelBuffer(void* buffer, long buffer_sz);
 
 		/// <summary>
 		/// Free memory allocation in model.
@@ -745,12 +764,12 @@ namespace Evergine.Bindings.MuJoCo
 		public static extern void mj_referenceConstraint(mjModel* m, mjData* d);
 
 		/// <summary>
-		/// Compute efc_state, efc_force, qfrc_constraint, and (optionally) cone Hessians.
+		/// Compute efc_state, efc_force, qfrc_constraint.
 		/// If cost is not NULL, set *cost = s(jar) where jar = Jac*qacc-aref.
 		/// Nullable: cost
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_constraintUpdate", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mj_constraintUpdate(mjModel* m, mjData* d, double* jar, double cost, int flg_coneHessian);
+		public static extern void mj_constraintUpdate(mjModel* m, mjData* d, double* jar, double cost);
 
 		/// <summary>
 		/// Return size of state signature.
@@ -784,11 +803,12 @@ namespace Evergine.Bindings.MuJoCo
 
 		/// <summary>
 		/// Read ctrl value for actuator at given time.
-		/// Returns d-&gt;ctrl[id] if no history, otherwise reads from history buffer.
+		/// Returns pointer to ctrl (no history) or history buffer (exact match),
+		/// or NULL if interpolation performed (writes to result).
 		/// interp: 0=zero-order-hold, 1=linear, 2=cubic spline.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_readCtrl", CallingConvention = CallingConvention.Cdecl)]
-		public static extern double mj_readCtrl(mjModel* m, mjData* d, int id, double time, int interp);
+		public static extern double* mj_readCtrl(mjModel* m, mjData* d, int id, double time, double* result, int interp);
 
 		/// <summary>
 		/// Read sensor value from history buffer at given time.
@@ -989,6 +1009,12 @@ namespace Evergine.Bindings.MuJoCo
 		public static extern double mj_geomDistance(mjModel* m, mjData* d, int geom1, int geom2, double distmax, double fromto);
 
 		/// <summary>
+		/// Return 1 if point is inside a site (convex hull for meshes), 0 otherwise.
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mj_insideSite", CallingConvention = CallingConvention.Cdecl)]
+		public static extern int mj_insideSite(mjModel* m, mjData* d, int siteid, double point);
+
+		/// <summary>
 		/// Extract 6D force:torque given contact id, in the contact frame.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_contactForce", CallingConvention = CallingConvention.Cdecl)]
@@ -1046,7 +1072,8 @@ namespace Evergine.Bindings.MuJoCo
 		/// <summary>
 		/// Scan a directory and load all dynamic libraries. Dynamic libraries in the specified directory
 		/// are assumed to register one or more plugins. Optionally, if a callback is specified, it is called
-		/// for each dynamic library encountered that registers plugins.
+		/// for each dynamic library encountered that registers plugins. A library that fails to load is
+		/// skipped with a warning.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_loadAllPluginLibraries", CallingConvention = CallingConvention.Cdecl)]
 		public static extern void mj_loadAllPluginLibraries([MarshalAs(UnmanagedType.LPUTF8Str)] string directory, delegate* unmanaged[Cdecl]<byte*, int, int, void> callback);
@@ -1216,6 +1243,12 @@ namespace Evergine.Bindings.MuJoCo
 		public static extern mjvGLCamera mjv_averageCamera(mjvGLCamera* cam1, mjvGLCamera* cam2);
 
 		/// <summary>
+		/// Converts a mjvCamera to a mjvGLCamera.
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjv_camera2GLCamera", CallingConvention = CallingConvention.Cdecl)]
+		public static extern mjvGLCamera mjv_camera2GLCamera(mjModel* model, mjData* data, mjvCamera* mjv_camera);
+
+		/// <summary>
 		/// Select geom, flex or skin with mouse; return bodyid; -1: none selected.
 		/// Nullable: geomid, flexid, skinid
 		/// </summary>
@@ -1367,7 +1400,8 @@ namespace Evergine.Bindings.MuJoCo
 		public static extern void mjr_resizeOffscreen(int width, int height, mjrContext* con);
 
 		/// <summary>
-		/// Upload texture to GPU, overwriting previous upload if any.
+		/// Upload texture to GPU, overwriting previous upload if any. A by-reference texture (tex_adr == -1)
+		/// is decoded with mj_loadTexture.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjr_uploadTexture", CallingConvention = CallingConvention.Cdecl)]
 		public static extern void mjr_uploadTexture(mjModel* m, mjrContext* con, int texid);
@@ -2149,6 +2183,53 @@ namespace Evergine.Bindings.MuJoCo
 		public static extern void mju_boxQPmalloc(double** res, double** R, int** index, double** H, double** g, int n, double** lower, double** upper);
 
 		/// <summary>
+		/// minimize 0.5*x'*H*x + x'*g  s.t. lower
+		/// &lt;
+		/// = x
+		/// &lt;
+		/// = upper, alower
+		/// &lt;
+		/// = A*x
+		/// &lt;
+		/// = aupper
+		/// inputs:
+		/// n           - number of variables
+		/// m           - number of rows of A
+		/// H           - PSD matrix                n*n
+		/// g           - bias vector               n
+		/// lower       - lower bounds on x         n
+		/// upper       - upper bounds on x         n
+		/// A           - constraint matrix         m*n
+		/// alower      - lower bounds on A*x       m
+		/// aupper      - upper bounds on A*x       m
+		/// threshold   - multiplier thresholds     n+m
+		/// compliance  - constraint compliances    n+m
+		/// active      - active set warmstart      n+m
+		/// return value:
+		/// number of active constraints, or
+		/// -1: H is not PSD, -2: infeasible, -3: unbounded, -4: iteration limit
+		/// outputs (required):
+		/// res         - solution                  n
+		/// outputs (optional):
+		/// dual        - constraint multipliers    n+m
+		/// active      - constraint states         n+m
+		/// notes:
+		/// constraints are the n bounds on x followed by the m rows of A
+		/// a bound with absolute value mjMAXVAL or larger is ignored, equal bounds are an equality
+		/// a positive multiplier corresponds to an upper bound, a negative one to a lower bound
+		/// constraint states are 0: inactive, +-1: holds at upper/lower bound, +-2: yields
+		/// a constraint with positive compliance is soft: it holds while the absolute value of
+		/// its multiplier is below threshold, and is then violated by compliance*(|dual|-threshold)
+		/// nonzero values of active are used to warmstart the solver
+		/// only the lower triangle of H is read
+		/// a singular H is handled with proximal iterations, H = 0 is a linear program
+		/// work (if given) must have allocated size n*n + (n+m)*(2*n+m+13)
+		/// Nullable: dual, active, work, lower, upper, A, alower, aupper, threshold, compliance
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mju_QP", CallingConvention = CallingConvention.Cdecl)]
+		public static extern int mju_QP(double* res, double* dual, int* active, double* work, double* H, double* g, int n, double* lower, double* upper, double* A, double* alower, double* aupper, int m, double* threshold, double* compliance);
+
+		/// <summary>
 		/// Muscle active force, prm = (range[2], force, scale, lmin, lmax, vmax, fpmax, fvmax).
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_muscleGain", CallingConvention = CallingConvention.Cdecl)]
@@ -2417,38 +2498,38 @@ namespace Evergine.Bindings.MuJoCo
 		public static extern mjpPlugin* mjp_getPluginAtSlot(int slot);
 
 		/// <summary>
-		/// Set default resource provider definition.
+		/// Set default provider definition.
 		/// </summary>
-		[DllImport("mujoco", EntryPoint = "mjp_defaultResourceProvider", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mjp_defaultResourceProvider(mjpResourceProvider* provider);
+		[DllImport("mujoco", EntryPoint = "mjp_defaultProvider", CallingConvention = CallingConvention.Cdecl)]
+		public static extern void mjp_defaultProvider(mjpResourceProvider* provider);
 
 		/// <summary>
-		/// Globally register a resource provider in a thread-safe manner. The provider must have a prefix
+		/// Globally register a provider in a thread-safe manner. The provider must have a prefix
 		/// that is not a sub-prefix or super-prefix of any current registered providers.
 		/// Return a slot number &gt;= 0 on success, -1 on failure.
 		/// </summary>
-		[DllImport("mujoco", EntryPoint = "mjp_registerResourceProvider", CallingConvention = CallingConvention.Cdecl)]
-		public static extern int mjp_registerResourceProvider(mjpResourceProvider* provider);
+		[DllImport("mujoco", EntryPoint = "mjp_registerProvider", CallingConvention = CallingConvention.Cdecl)]
+		public static extern int mjp_registerProvider(mjpResourceProvider* provider);
 
 		/// <summary>
-		/// Return the number of globally registered resource providers.
+		/// Return the number of globally registered providers.
 		/// </summary>
-		[DllImport("mujoco", EntryPoint = "mjp_resourceProviderCount", CallingConvention = CallingConvention.Cdecl)]
-		public static extern int mjp_resourceProviderCount();
+		[DllImport("mujoco", EntryPoint = "mjp_providerCount", CallingConvention = CallingConvention.Cdecl)]
+		public static extern int mjp_providerCount();
 
 		/// <summary>
-		/// Return the resource provider with the prefix that matches against the resource name.
+		/// Return the provider with the prefix that matches against the resource name.
 		/// If no match, return NULL.
 		/// </summary>
-		[DllImport("mujoco", EntryPoint = "mjp_getResourceProvider", CallingConvention = CallingConvention.Cdecl)]
-		public static extern mjpResourceProvider* mjp_getResourceProvider([MarshalAs(UnmanagedType.LPUTF8Str)] string resource_name);
+		[DllImport("mujoco", EntryPoint = "mjp_findProvider", CallingConvention = CallingConvention.Cdecl)]
+		public static extern mjpResourceProvider* mjp_findProvider([MarshalAs(UnmanagedType.LPUTF8Str)] string resource_name);
 
 		/// <summary>
-		/// Look up a resource provider by slot number returned by mjp_registerResourceProvider.
+		/// Look up a provider by slot number returned by mjp_registerProvider.
 		/// If invalid slot number, return NULL.
 		/// </summary>
-		[DllImport("mujoco", EntryPoint = "mjp_getResourceProviderAtSlot", CallingConvention = CallingConvention.Cdecl)]
-		public static extern mjpResourceProvider* mjp_getResourceProviderAtSlot(int slot);
+		[DllImport("mujoco", EntryPoint = "mjp_getProviderAtSlot", CallingConvention = CallingConvention.Cdecl)]
+		public static extern mjpResourceProvider* mjp_getProviderAtSlot(int slot);
 
 		/// <summary>
 		/// Globally register a decoder. This function is thread-safe.
@@ -2465,7 +2546,7 @@ namespace Evergine.Bindings.MuJoCo
 		public static extern void mjp_defaultDecoder(mjpDecoder* decoder);
 
 		/// <summary>
-		/// Return the resource provider with the prefix that matches against the resource name.
+		/// Return the decoder that matches against the resource or content type.
 		/// If no match, return NULL.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjp_findDecoder", CallingConvention = CallingConvention.Cdecl)]
@@ -2493,7 +2574,27 @@ namespace Evergine.Bindings.MuJoCo
 		public static extern mjpEncoder* mjp_findEncoder([MarshalAs(UnmanagedType.LPUTF8Str)] string filename, [MarshalAs(UnmanagedType.LPUTF8Str)] string content_type);
 
 		/// <summary>
-		/// Open a resource; if the name doesn't have a prefix matching a registered resource provider,
+		/// Globally register an archive provider. This function is thread-safe.
+		/// provider-&gt;prefix specifies the filename extension(s) (e.g. .mjz|.zip).
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjp_registerArchiveProvider", CallingConvention = CallingConvention.Cdecl)]
+		public static extern void mjp_registerArchiveProvider(mjpResourceProvider* provider);
+
+		/// <summary>
+		/// Return the archive provider that matches against the resource name.
+		/// If no match, return NULL.
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjp_findArchiveProvider", CallingConvention = CallingConvention.Cdecl)]
+		public static extern mjpResourceProvider* mjp_findArchiveProvider([MarshalAs(UnmanagedType.LPUTF8Str)] string resource_name);
+
+		/// <summary>
+		/// Return the number of globally registered archive providers.
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjp_archiveProviderCount", CallingConvention = CallingConvention.Cdecl)]
+		public static extern int mjp_archiveProviderCount();
+
+		/// <summary>
+		/// Open a resource; if the name doesn't have a prefix matching a registered provider,
 		/// then the OS filesystem is used.
 		/// Nullable: dir, vfs, error
 		/// </summary>
@@ -2514,7 +2615,7 @@ namespace Evergine.Bindings.MuJoCo
 		public static extern int mju_readResource(mjResource* resource, void** buffer);
 
 		/// <summary>
-		/// Write resource data via its resource provider, return bytes written or -1 on error.
+		/// Write resource data via its provider, return bytes written or -1 on error.
 		/// Nullable: vfs, error
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_writeResource", CallingConvention = CallingConvention.Cdecl)]
@@ -2538,10 +2639,11 @@ namespace Evergine.Bindings.MuJoCo
 		/// <summary>
 		/// Find the decoder for a resource and return the decoded spec.
 		/// The caller takes ownership of the spec and is responsible for cleaning it up.
-		/// Nullable: vfs
+		/// On failure, return NULL and write the reason to error.
+		/// Nullable: vfs, error
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_decodeResource", CallingConvention = CallingConvention.Cdecl)]
-		public static extern mjSpec* mju_decodeResource(mjResource* resource, [MarshalAs(UnmanagedType.LPUTF8Str)] string content_type, mjVFS* vfs);
+		public static extern mjSpec* mju_decodeResource(mjResource* resource, [MarshalAs(UnmanagedType.LPUTF8Str)] string content_type, mjVFS* vfs, byte* error, int error_sz);
 
 		/// <summary>
 		/// Create a thread pool with nthread worker threads.
@@ -2760,6 +2862,12 @@ namespace Evergine.Bindings.MuJoCo
 		public static extern byte* mjs_setToOrientation(mjsActuator* actuator, double kp, double kv, double dampratio, int ctrlspec);
 
 		/// <summary>
+		/// Set actuator to PID controller.
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjs_setToPID", CallingConvention = CallingConvention.Cdecl)]
+		public static extern byte* mjs_setToPID(mjsActuator* actuator, double kp, double kv, double dampratio, double ki, double imax, double slewmax, double inheritrange, int ctrlspec);
+
+		/// <summary>
 		/// Set actuator to activate damper; return error if any.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjs_setToDamper", CallingConvention = CallingConvention.Cdecl)]
@@ -2788,7 +2896,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// Nullable: motorconst, nominal, saturation, inductance, cogging, controller, thermal, lugre
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjs_setToDCMotor", CallingConvention = CallingConvention.Cdecl)]
-		public static extern byte* mjs_setToDCMotor(mjsActuator* actuator, double motorconst, double resistance, double nominal, double saturation, double inductance, double cogging, double controller, double thermal, double lugre, int input_mode);
+		public static extern byte* mjs_setToDCMotor(mjsActuator* actuator, double motorconst, double resistance, double nominal, double saturation, double inductance, double cogging, double controller, double thermal, double lugre, int ctrlspec);
 
 		/// <summary>
 		/// Add mesh.
@@ -2811,9 +2919,10 @@ namespace Evergine.Bindings.MuJoCo
 
 		/// <summary>
 		/// Add texture.
+		/// Nullable: def
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjs_addTexture", CallingConvention = CallingConvention.Cdecl)]
-		public static extern mjsTexture* mjs_addTexture(mjSpec* s);
+		public static extern mjsTexture* mjs_addTexture(mjSpec* s, mjsDefault* def);
 
 		/// <summary>
 		/// Add material.
@@ -3047,6 +3156,12 @@ namespace Evergine.Bindings.MuJoCo
 		public static extern byte* mjs_getString(void* source);
 
 		/// <summary>
+		/// Get entry in string vector, or NULL if out of bounds.
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjs_getInStringVec", CallingConvention = CallingConvention.Cdecl)]
+		public static extern byte* mjs_getInStringVec(void* source, int i);
+
+		/// <summary>
 		/// Get double array contents and optionally its size.
 		/// Nullable: size
 		/// </summary>
@@ -3088,6 +3203,34 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjs_resolveOrientation", CallingConvention = CallingConvention.Cdecl)]
 		public static extern byte* mjs_resolveOrientation(double quat, byte degree, [MarshalAs(UnmanagedType.LPUTF8Str)] string sequence, mjsOrientation* orientation);
+
+		/// <summary>
+		/// Fuse the static bodies of the spec with their parents; return the number fused, -1 on error.
+		/// Nullable: vfs
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjs_fuseStatic", CallingConvention = CallingConvention.Cdecl)]
+		public static extern int mjs_fuseStatic(mjSpec* s, mjVFS* vfs);
+
+		/// <summary>
+		/// Discard the visual elements of the spec; return the number discarded, -1 on error.
+		/// Nullable: vfs
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjs_discardVisual", CallingConvention = CallingConvention.Cdecl)]
+		public static extern int mjs_discardVisual(mjSpec* s, mjVFS* vfs);
+
+		/// <summary>
+		/// Merge the textures and meshes of the spec which would compile to the same asset; return the number
+		/// merged, -1 on error.
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjs_dedupAssets", CallingConvention = CallingConvention.Cdecl)]
+		public static extern int mjs_dedupAssets(mjSpec* s);
+
+		/// <summary>
+		/// Make the inertial which compilation infers for a body part of the spec, return 0 on success.
+		/// Nullable: vfs
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjs_adoptInertial", CallingConvention = CallingConvention.Cdecl)]
+		public static extern int mjs_adoptInertial(mjsBody* body, mjVFS* vfs);
 
 		/// <summary>
 		/// Transform body into a frame.

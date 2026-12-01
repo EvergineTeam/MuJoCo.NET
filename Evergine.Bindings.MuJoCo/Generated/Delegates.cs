@@ -101,9 +101,10 @@ namespace Evergine.Bindings.MuJoCo
 	/// <summary>
 	/// function pointer types
 	/// return an mjSpec representing the decoded resource.
+	/// on failure, return NULL and write the reason to error (if not NULL).
 	/// </summary>
 	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-	public unsafe delegate mjSpec* mjfDecode(mjResource* resource, mjVFS* vfs);
+	public unsafe delegate mjSpec* mjfDecode(mjResource* resource, mjVFS* vfs, byte* error, int error_sz);
 
 	/// <summary>
 	/// return true if the given resource can be decoded.

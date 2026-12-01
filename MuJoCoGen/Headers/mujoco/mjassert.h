@@ -82,6 +82,8 @@ MJ_ASSERT_SIZE(mjtSameFrame, 4);
 MJ_ASSERT_SIZE(mjtSleepPolicy, 4);
 MJ_ASSERT_SIZE(mjtLRMode, 4);
 MJ_ASSERT_SIZE(mjtFlexSelf, 4);
+MJ_ASSERT_SIZE(mjtFricMix, 4);
+MJ_ASSERT_SIZE(mjtSolMix, 4);
 MJ_ASSERT_SIZE(mjtSDFType, 4);
 
 // mjData enums
@@ -100,8 +102,11 @@ MJ_ASSERT_SIZE(mjtBuiltin, 4);
 MJ_ASSERT_SIZE(mjtMark, 4);
 MJ_ASSERT_SIZE(mjtLimited, 4);
 MJ_ASSERT_SIZE(mjtAlignFree, 4);
+MJ_ASSERT_SIZE(mjtPassthrough, 4);
+MJ_ASSERT_SIZE(mjtEmbed, 4);
 MJ_ASSERT_SIZE(mjtInertiaFromGeom, 4);
 MJ_ASSERT_SIZE(mjtOrientation, 4);
+MJ_ASSERT_SIZE(mjtActuator, 4);
 
 // mjvisualize.h
 MJ_ASSERT_SIZE(mjtCatBit, 4);
