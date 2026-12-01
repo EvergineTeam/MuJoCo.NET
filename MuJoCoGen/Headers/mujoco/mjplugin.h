@@ -30,6 +30,8 @@ typedef struct mjResource_ {
   mjVFS* vfs;                                   // pointer to the VFS
   char timestamp[512];                          // timestamp of the resource
   const struct mjpResourceProvider* provider;   // pointer to the provider
+  const char* args;  // resource arguments/hints, URI query format key=val&...
+                     // (optional)
 } mjResource;
 
 // callback for opening a resource, returns zero on failure.
@@ -79,7 +81,8 @@ typedef struct mjpResourceProvider {
 
 // function pointer types
 // return an mjSpec representing the decoded resource.
-typedef mjSpec* (*mjfDecode)(mjResource* resource, const mjVFS* vfs);
+// on failure, return NULL and write the reason to error (if not NULL).
+typedef mjSpec* (*mjfDecode)(mjResource* resource, const mjVFS* vfs, char* error, int error_sz);
 // return true if the given resource can be decoded.
 typedef int (*mjfCanDecode)(const mjResource* resource);
 

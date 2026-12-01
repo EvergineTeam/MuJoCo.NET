@@ -14,7 +14,7 @@ upstream:
   version-from: git-release
   release:
     track: stable
-    current: "3.11.0"
+    current: "4.1.0"
     repo: google-deepmind/mujoco
   sources:
     - repo: google-deepmind/mujoco

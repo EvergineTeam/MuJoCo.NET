@@ -21,15 +21,19 @@
 
 //---------------------------------- floating-point definition -------------------------------------
 
-// floating point data type and minval
+// floating point data type and constants
 #ifndef mjUSESINGLE
   typedef double mjtNum;
   #define mjMINVAL    1E-15       // minimum value in any denominator
+  #define mjMAXVAL    1E+10       // maximum value in qpos, qvel, qacc
 #else
   typedef float mjtNum;
   #define mjMINVAL    1E-15f
+  #define mjMAXVAL    1E+10f
 #endif
 
+// ratio of circumference to diameter
+#define mjPI          3.14159265358979323846
 
 
 //---------------------------------- byte definition -----------------------------------------------
@@ -42,10 +46,10 @@ typedef unsigned char mjtByte;    // used for small integers and binary data
   typedef bool mjtBool;           // used for boolean values
 #endif
 
+
 //---------------------------------- size definition -----------------------------------------------
 
 typedef int64_t mjtSize;          // used for buffer sizes
-
 
 
 //---------------------------------- enum types (mjModel) ------------------------------------------
@@ -83,8 +87,10 @@ typedef enum mjtEnableBit {       // enable optional feature bitflags
   mjENBL_INVDISCRETE  = 1<<3,     // discrete-time inverse dynamics
   mjENBL_SLEEP        = 1<<4,     // sleeping
   mjENBL_DIAGEXACT    = 1<<5,     // exact diagonal of constraint inertia
+  mjENBL_IPC          = 1<<6,     // IPC flex contact mode of the discrete integrator
+  mjENBL_SPECULATIVE  = 1<<7,     // speculative contacts
 
-  mjNENABLE           = 6         // number of enable flags
+  mjNENABLE           = 8         // number of enable flags
 } mjtEnableBit;
 
 
@@ -120,6 +126,7 @@ typedef enum mjtGeom {            // type of geometric shape
   mjGEOM_SKIN,                    // skin
   mjGEOM_LABEL,                   // text label
   mjGEOM_TRIANGLE,                // triangle
+  mjGEOM_DISC,                    // disc or annulus (outer, inner radius)
 
   mjGEOM_NONE         = 1001      // missing geom type
 } mjtGeom;
@@ -127,7 +134,8 @@ typedef enum mjtGeom {            // type of geometric shape
 
 typedef enum mjtProjection {      // type of camera projection
   mjPROJ_PERSPECTIVE  = 0,        // perspective
-  mjPROJ_ORTHOGRAPHIC             // orthographic
+  mjPROJ_ORTHOGRAPHIC,            // orthographic
+  mjPROJ_FISHEYE                  // fisheye (Kannala-Brandt)
 } mjtProjection;
 
 
@@ -181,7 +189,8 @@ typedef enum mjtIntegrator {      // integrator mode
   mjINT_EULER         = 0,        // semi-implicit Euler
   mjINT_RK4,                      // 4th-order Runge Kutta
   mjINT_IMPLICIT,                 // implicit in velocity
-  mjINT_IMPLICITFAST              // implicit in velocity, no rne derivative
+  mjINT_IMPLICITFAST,             // implicit in velocity, no rne derivative
+  mjINT_DISCRETE                  // discrete step map: constraint solve in the effective metric
 } mjtIntegrator;
 
 
@@ -211,10 +220,16 @@ typedef enum mjtEq {              // type of equality constraint
   mjEQ_JOINT,                     // couple the values of two scalar joints with cubic
   mjEQ_TENDON,                    // couple the lengths of two tendons with cubic
   mjEQ_FLEX,                      // fix all edge lengths of a flex
-  mjEQ_FLEXVERT,                  // fix all vertex lengths of a flex
+  mjEQ_FLEXVERT,                  // unsupported, will cause an error if used
   mjEQ_FLEXSTRAIN,                // constrain strain of a trilinear/quadratic flex (B-bar)
   mjEQ_DISTANCE                   // unsupported, will cause an error if used
 } mjtEq;
+
+
+typedef enum mjtTendon {          // type of tendon
+  mjTENDON_FIXED      = 0,        // linear combination of joint coordinates
+  mjTENDON_SPATIAL                // path through sites, around geoms
+} mjtTendon;
 
 
 typedef enum mjtWrap {            // type of tendon wrap object
@@ -223,7 +238,8 @@ typedef enum mjtWrap {            // type of tendon wrap object
   mjWRAP_PULLEY,                  // pulley used to split tendon
   mjWRAP_SITE,                    // pass through site
   mjWRAP_SPHERE,                  // wrap around sphere
-  mjWRAP_CYLINDER                 // wrap around (infinite) cylinder
+  mjWRAP_CYLINDER,                // wrap around (infinite) cylinder
+  mjWRAP_SPOOL                    // wind around cylinder on a hinge, any number of turns
 } mjtWrap;
 
 
@@ -247,6 +263,7 @@ typedef enum mjtDyn {             // type of actuator dynamics
   mjDYN_FILTEREXACT,              // linear filter: da/dt = (u-a) / tau, with exact integration
   mjDYN_MUSCLE,                   // piecewise linear filter with two time constants
   mjDYN_DCMOTOR,                  // DC motor electrical dynamics
+  mjDYN_PID,                      // PID controller states: slew, integral
   mjDYN_USER                      // user-defined dynamics type
 } mjtDyn;
 
@@ -257,6 +274,7 @@ typedef enum mjtGain {            // type of actuator gain
   mjGAIN_MUSCLE,                  // muscle FLV curve computed by mju_muscleGain()
   mjGAIN_DCMOTOR,                 // DC motor gain: K or K/R
   mjGAIN_SO3,                     // geodesic servo on an SO3 transmission: force = kp * log(error)
+  mjGAIN_PID,                     // PID controller: position and velocity setpoint inputs
   mjGAIN_USER                     // user-defined gain type
 } mjtGain;
 
@@ -275,6 +293,16 @@ typedef enum mjtCtrlChart {       // so3 input signature (actuator_ctrlspec): or
   mjCHART_EXPMAP      = 1,        // exponential-map orientation target: 3 controls
   mjCHART_QUAT        = 2         // quaternion orientation target: 4 controls
 } mjtCtrlChart;
+
+
+typedef enum mjtCtrlInput {       // input signature (actuator_ctrlspec): present/declared inputs
+  mjINPUT_POS         = 1,        // position setpoint input
+  mjINPUT_VEL         = 2,        // velocity setpoint input
+  mjINPUT_FF          = 4,        // feedforward input, in the actuator's output space
+  mjINPUT_VOLTAGE     = 8,        // raw terminal voltage input (dcmotor)
+  mjINPUT_NONE        = 16,       // explicitly no inputs: purely passive (dcmotor)
+  mjINPUT_PRESSURE    = 32        // pressure input (cylinder)
+} mjtCtrlInput;
 
 
 typedef enum mjtObj {             // type of MujoCo object
@@ -414,6 +442,8 @@ typedef enum mjtConDataField {    // data fields returned by contact sensors
   mjCONDATA_POS,                  // contact position
   mjCONDATA_NORMAL,               // contact frame normal
   mjCONDATA_TANGENT,              // contact frame first tangent
+  mjCONDATA_LINVEL,               // contact linear velocity
+  mjCONDATA_ANGVEL,               // contact angular velocity
 
   mjNCONDATA                      // number of contact sensor data fields
 } mjtConDataField;
@@ -478,13 +508,25 @@ typedef enum mjtFlexSelf {        // mode for flex selfcollide
 } mjtFlexSelf;
 
 
+typedef enum mjtFricMix {         // friction mixing rule for contact pairs
+  mjFRICMIX_MAX       = 0,        // maximum: max(f1, f2)
+  mjFRICMIX_GEOMETRIC,            // geometric mean: sqrt(f1 * f2)
+  mjFRICMIX_MIN                   // minimum: min(f1, f2)
+} mjtFricMix;
+
+
+typedef enum mjtSolMix {          // solver parameter mixing rule for contact pairs
+  mjSOLMIX_AVERAGE    = 0,        // arithmetic average (legacy default)
+  mjSOLMIX_SERIES                 // viscoelastic series compliance (soft dominates)
+} mjtSolMix;
+
+
 typedef enum mjtSDFType {         // signed distance function (SDF) type
   mjSDFTYPE_SINGLE    = 0,        // single SDF
   mjSDFTYPE_INTERSECTION,         // max(A, B)
   mjSDFTYPE_MIDSURFACE,           // A - B
   mjSDFTYPE_COLLISION,            // A + B + abs(max(A, B))
 } mjtSDFType;
-
 
 
 //---------------------------------- enum types (mjData) -------------------------------------------
@@ -504,11 +546,13 @@ typedef enum mjtState {             // state elements
   mjSTATE_MOCAP_QUAT     = 1<<11,   // orientations of mocap bodies
   mjSTATE_USERDATA       = 1<<12,   // user data
   mjSTATE_PLUGIN         = 1<<13,   // plugin state
+  mjSTATE_PLASTIC        = 1<<14,   // plastic state
 
-  mjNSTATE               = 14,      // number of state elements
+  mjNSTATE               = 15,      // number of state elements
 
   // convenience values for commonly used state specifications
-  mjSTATE_PHYSICS        = mjSTATE_QPOS | mjSTATE_QVEL | mjSTATE_ACT | mjSTATE_HISTORY,
+  mjSTATE_PHYSICS        = mjSTATE_QPOS | mjSTATE_QVEL | mjSTATE_ACT | mjSTATE_HISTORY |
+                           mjSTATE_PLASTIC,
   mjSTATE_FULLPHYSICS    = mjSTATE_TIME | mjSTATE_PHYSICS | mjSTATE_PLUGIN,
   mjSTATE_USER           = mjSTATE_CTRL | mjSTATE_QFRC_APPLIED | mjSTATE_XFRC_APPLIED |
                            mjSTATE_EQ_ACTIVE | mjSTATE_MOCAP_POS | mjSTATE_MOCAP_QUAT |
@@ -584,7 +628,6 @@ typedef enum mjtSleepState {        // sleep state of an object
   mjS_ASLEEP = 0,                   // object is asleep
   mjS_AWAKE  = 1                    // object is awake
 } mjtSleepState;
-
 
 
 //---------------------------------- logging -------------------------------------------------------

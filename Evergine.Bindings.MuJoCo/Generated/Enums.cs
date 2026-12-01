@@ -38,7 +38,9 @@ namespace Evergine.Bindings.MuJoCo
 		mjENBL_INVDISCRETE = 8,
 		mjENBL_SLEEP = 16,
 		mjENBL_DIAGEXACT = 32,
-		mjNENABLE = 6,
+		mjENBL_IPC = 64,
+		mjENBL_SPECULATIVE = 128,
+		mjNENABLE = 8,
 	}
 
 	public enum mjtJoint
@@ -70,6 +72,7 @@ namespace Evergine.Bindings.MuJoCo
 		mjGEOM_SKIN = 106,
 		mjGEOM_LABEL = 107,
 		mjGEOM_TRIANGLE = 108,
+		mjGEOM_DISC = 109,
 		mjGEOM_NONE = 1001,
 	}
 
@@ -77,6 +80,7 @@ namespace Evergine.Bindings.MuJoCo
 	{
 		mjPROJ_PERSPECTIVE = 0,
 		mjPROJ_ORTHOGRAPHIC = 1,
+		mjPROJ_FISHEYE = 2,
 	}
 
 	public enum mjtCamLight
@@ -131,6 +135,7 @@ namespace Evergine.Bindings.MuJoCo
 		mjINT_RK4 = 1,
 		mjINT_IMPLICIT = 2,
 		mjINT_IMPLICITFAST = 3,
+		mjINT_DISCRETE = 4,
 	}
 
 	public enum mjtCone
@@ -165,6 +170,12 @@ namespace Evergine.Bindings.MuJoCo
 		mjEQ_DISTANCE = 7,
 	}
 
+	public enum mjtTendon
+	{
+		mjTENDON_FIXED = 0,
+		mjTENDON_SPATIAL = 1,
+	}
+
 	public enum mjtWrap
 	{
 		mjWRAP_NONE = 0,
@@ -173,6 +184,7 @@ namespace Evergine.Bindings.MuJoCo
 		mjWRAP_SITE = 3,
 		mjWRAP_SPHERE = 4,
 		mjWRAP_CYLINDER = 5,
+		mjWRAP_SPOOL = 6,
 	}
 
 	public enum mjtTrn
@@ -195,7 +207,8 @@ namespace Evergine.Bindings.MuJoCo
 		mjDYN_FILTEREXACT = 3,
 		mjDYN_MUSCLE = 4,
 		mjDYN_DCMOTOR = 5,
-		mjDYN_USER = 6,
+		mjDYN_PID = 6,
+		mjDYN_USER = 7,
 	}
 
 	public enum mjtGain
@@ -205,7 +218,8 @@ namespace Evergine.Bindings.MuJoCo
 		mjGAIN_MUSCLE = 2,
 		mjGAIN_DCMOTOR = 3,
 		mjGAIN_SO3 = 4,
-		mjGAIN_USER = 5,
+		mjGAIN_PID = 5,
+		mjGAIN_USER = 6,
 	}
 
 	public enum mjtBias
@@ -222,6 +236,16 @@ namespace Evergine.Bindings.MuJoCo
 	{
 		mjCHART_EXPMAP = 1,
 		mjCHART_QUAT = 2,
+	}
+
+	public enum mjtCtrlInput
+	{
+		mjINPUT_POS = 1,
+		mjINPUT_VEL = 2,
+		mjINPUT_FF = 4,
+		mjINPUT_VOLTAGE = 8,
+		mjINPUT_NONE = 16,
+		mjINPUT_PRESSURE = 32,
 	}
 
 	public enum mjtObj
@@ -336,7 +360,9 @@ namespace Evergine.Bindings.MuJoCo
 		mjCONDATA_POS = 4,
 		mjCONDATA_NORMAL = 5,
 		mjCONDATA_TANGENT = 6,
-		mjNCONDATA = 7,
+		mjCONDATA_LINVEL = 7,
+		mjCONDATA_ANGVEL = 8,
+		mjNCONDATA = 9,
 	}
 
 	public enum mjtRayDataField
@@ -396,6 +422,19 @@ namespace Evergine.Bindings.MuJoCo
 		mjFLEXSELF_AUTO = 4,
 	}
 
+	public enum mjtFricMix
+	{
+		mjFRICMIX_MAX = 0,
+		mjFRICMIX_GEOMETRIC = 1,
+		mjFRICMIX_MIN = 2,
+	}
+
+	public enum mjtSolMix
+	{
+		mjSOLMIX_AVERAGE = 0,
+		mjSOLMIX_SERIES = 1,
+	}
+
 	public enum mjtSDFType
 	{
 		mjSDFTYPE_SINGLE = 0,
@@ -423,11 +462,12 @@ namespace Evergine.Bindings.MuJoCo
 		mjSTATE_MOCAP_QUAT = 2048,
 		mjSTATE_USERDATA = 4096,
 		mjSTATE_PLUGIN = 8192,
-		mjNSTATE = 14,
-		mjSTATE_PHYSICS = 30,
-		mjSTATE_FULLPHYSICS = 8223,
+		mjSTATE_PLASTIC = 16384,
+		mjNSTATE = 15,
+		mjSTATE_PHYSICS = 16414,
+		mjSTATE_FULLPHYSICS = 24607,
 		mjSTATE_USER = 8128,
-		mjSTATE_INTEGRATION = 16383,
+		mjSTATE_INTEGRATION = 32767,
 	}
 
 	public enum mjtConstraint
@@ -537,6 +577,18 @@ namespace Evergine.Bindings.MuJoCo
 		mjMESH_BUILTIN_SUPERTORUS = 5,
 		mjMESH_BUILTIN_WEDGE = 6,
 		mjMESH_BUILTIN_PLATE = 7,
+		mjMESH_BUILTIN_GRID = 8,
+		mjMESH_BUILTIN_BOX = 9,
+		mjMESH_BUILTIN_CYLINDER = 10,
+		mjMESH_BUILTIN_ELLIPSOID = 11,
+		mjMESH_BUILTIN_SQUARE = 12,
+		mjMESH_BUILTIN_DISC = 13,
+	}
+
+	public enum mjtFlexSection
+	{
+		mjFLEXSECTION_CIRCLE = 0,
+		mjFLEXSECTION_BOX = 1,
 	}
 
 	public enum mjtBuiltin
@@ -569,6 +621,19 @@ namespace Evergine.Bindings.MuJoCo
 		mjALIGNFREE_AUTO = 2,
 	}
 
+	public enum mjtPassthrough
+	{
+		mjPASSTHROUGH_NONE = 0,
+		mjPASSTHROUGH_TEXTURES = 1,
+	}
+
+	public enum mjtEmbed
+	{
+		mjEMBED_FALSE = 0,
+		mjEMBED_TRUE = 1,
+		mjEMBED_AUTO = 2,
+	}
+
 	public enum mjtInertiaFromGeom
 	{
 		mjINERTIAFROMGEOM_FALSE = 0,
@@ -590,6 +655,28 @@ namespace Evergine.Bindings.MuJoCo
 		mjCONFLICT_WARNING = 0,
 		mjCONFLICT_MERGE = 1,
 		mjCONFLICT_ERROR = 2,
+	}
+
+	public enum mjtScaling
+	{
+		mjSCALING_SIMILAR = 0,
+		mjSCALING_GEOMETRY = 1,
+	}
+
+	public enum mjtActuator
+	{
+		mjACTUATOR_GENERAL = 0,
+		mjACTUATOR_MOTOR = 1,
+		mjACTUATOR_POSITION = 2,
+		mjACTUATOR_VELOCITY = 3,
+		mjACTUATOR_INTVELOCITY = 4,
+		mjACTUATOR_DAMPER = 5,
+		mjACTUATOR_CYLINDER = 6,
+		mjACTUATOR_MUSCLE = 7,
+		mjACTUATOR_ADHESION = 8,
+		mjACTUATOR_PID = 9,
+		mjACTUATOR_ORIENTATION = 10,
+		mjACTUATOR_DCMOTOR = 11,
 	}
 
 	public enum mjtCTimer
@@ -729,7 +816,8 @@ namespace Evergine.Bindings.MuJoCo
 		mjRND_SEGMENT = 8,
 		mjRND_IDCOLOR = 9,
 		mjRND_CULL_FACE = 10,
-		mjNRNDFLAG = 11,
+		mjRND_POST_PROCESSING = 11,
+		mjNRNDFLAG = 12,
 	}
 
 	public enum mjtStereo

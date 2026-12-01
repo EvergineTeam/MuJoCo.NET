@@ -16,7 +16,7 @@
 #define MUJOCO_MUJOCO_H_
 
 // header version; should match the library version as returned by mj_version()
-#define mjVERSION_HEADER 3011000
+#define mjVERSION_HEADER 4001000
 
 // needed to define size_t, fabs and log10
 #include <stdlib.h>
@@ -81,11 +81,11 @@ MJAPI extern const char* mjTOPICSTRING[mjNTOPIC];
 // Initialize an empty VFS, mj_deleteVFS must be called to deallocate the VFS.
 MJAPI void mj_defaultVFS(mjVFS* vfs);
 
-// Mount a ResourceProvider to handle file operations under the given path; return 0: success,
-// 2: repeated name, -1: invalid resource provider.
+// Mount a provider to handle file operations under the given path; return 0: success,
+// 2: repeated name, -1: invalid provider.
 MJAPI int mj_mountVFS(mjVFS* vfs, const char* filepath, const mjpResourceProvider* provider);
 
-// Unmount a previously mounted ResourceProvider; return 0: success, -1: not found in VFS.
+// Unmount a previously mounted provider; return 0: success, -1: not found in VFS.
 MJAPI int mj_unmountVFS(mjVFS* vfs, const char* filename);
 
 // Add file to VFS; return 0: success, 2: repeated name, -1: failed to load.
@@ -155,12 +155,26 @@ MJAPI mjtSize mj_encode(const mjSpec* s, const mjModel* m, const char* filename,
 // Nullable: vfs
 MJAPI mjModel* mj_compile(mjSpec* s, const mjVFS* vfs);
 
-// Copy real-valued arrays from model to spec; return 1 on success.
+// Copy the values which were changed in a model to the spec it was compiled from; return 1 on success.
 MJAPI int mj_copyBack(mjSpec* s, const mjModel* m);
 
 // Recompile spec to model, preserving the state; return 0 on success.
 // Nullable: vfs
 MJAPI int mj_recompile(mjSpec* s, const mjVFS* vfs, mjModel* m, mjData* d);
+
+// Decode texture id to raw bytes, exactly what compilation would store in tex_data, with
+// tex_nchannel channels; embedded textures are copied from the model. The buffer is allocated with
+// mju_malloc and freed by the caller; colorspace receives the resolved colorspace (mjtColorSpace).
+// Return 0 on success.
+// Nullable: width, height, colorspace, error
+MJAPI int mj_loadTexture(const mjModel* m, int id, mjtByte** data, int* width, int* height,
+                         int* colorspace, char* error, int error_sz);
+
+// Copy of m with every by-reference asset loaded into it, as compilation would have stored it.
+// Return NULL with error on a file that does not resolve. A hermetic MJB file of a model with
+// by-reference assets is mj_embedAssets, then mj_saveModel, then mj_deleteModel.
+// Nullable: error
+MJAPI mjModel* mj_embedAssets(const mjModel* m, char* error, int error_sz);
 
 // Update XML data structures with info from low-level model created with mj_loadXML, save as MJCF.
 // If error is not NULL, it must have size error_sz.
@@ -228,7 +242,7 @@ MJAPI mjModel* mj_copyModel(mjModel* dest, const mjModel* src);
 
 // Save model to binary MJB file or memory buffer; buffer has precedence when given.
 // Nullable: filename, buffer
-MJAPI void mj_saveModel(const mjModel* m, const char* filename, void* buffer, int buffer_sz);
+MJAPI void mj_saveModel(const mjModel* m, const char* filename, void* buffer, mjtSize buffer_sz);
 
 // Load model from binary MJB file.
 // If vfs is not NULL, look up file in vfs before reading from disk.
@@ -236,7 +250,7 @@ MJAPI void mj_saveModel(const mjModel* m, const char* filename, void* buffer, in
 MJAPI mjModel* mj_loadModel(const char* filename, const mjVFS* vfs);
 
 // Load model from memory buffer.
-MJAPI mjModel* mj_loadModelBuffer(const void* buffer, int buffer_sz);
+MJAPI mjModel* mj_loadModelBuffer(const void* buffer, mjtSize buffer_sz);
 
 // Free memory allocation in model.
 MJAPI void mj_deleteModel(mjModel* m);
@@ -492,11 +506,10 @@ MJAPI void mj_projectConstraint(const mjModel* m, mjData* d);
 // Compute efc_vel, efc_aref.
 MJAPI void mj_referenceConstraint(const mjModel* m, mjData* d);
 
-// Compute efc_state, efc_force, qfrc_constraint, and (optionally) cone Hessians.
+// Compute efc_state, efc_force, qfrc_constraint.
 // If cost is not NULL, set *cost = s(jar) where jar = Jac*qacc-aref.
 // Nullable: cost
-MJAPI void mj_constraintUpdate(const mjModel* m, mjData* d, const mjtNum* jar,
-                               mjtNum cost[1], int flg_coneHessian);
+MJAPI void mj_constraintUpdate(const mjModel* m, mjData* d, const mjtNum* jar, mjtNum cost[1]);
 
 
 //---------------------------------- Support -------------------------------------------------------
@@ -518,9 +531,11 @@ MJAPI void mj_setState(const mjModel* m, mjData* d, const mjtNum* state, int sig
 MJAPI void mj_copyState(const mjModel* m, const mjData* src, mjData* dst, int sig);
 
 // Read ctrl value for actuator at given time.
-// Returns d->ctrl[id] if no history, otherwise reads from history buffer.
+// Returns pointer to ctrl (no history) or history buffer (exact match),
+// or NULL if interpolation performed (writes to result).
 // interp: 0=zero-order-hold, 1=linear, 2=cubic spline.
-MJAPI mjtNum mj_readCtrl(const mjModel* m, const mjData* d, int id, mjtNum time, int interp);
+MJAPI const mjtNum* mj_readCtrl(const mjModel* m, const mjData* d, int id, mjtNum time,
+                                mjtNum* result, int interp);
 
 // Read sensor value from history buffer at given time.
 // Returns pointer to sensordata (no history) or history buffer (exact match),
@@ -640,6 +655,9 @@ MJAPI void mj_objectAcceleration(const mjModel* m, const mjData* d,
 MJAPI mjtNum mj_geomDistance(const mjModel* m, mjData* d, int geom1, int geom2, mjtNum distmax,
                              mjtNum fromto[6]);
 
+// Return 1 if point is inside a site (convex hull for meshes), 0 otherwise.
+MJAPI int mj_insideSite(const mjModel* m, const mjData* d, int siteid, const mjtNum point[3]);
+
 // Extract 6D force:torque given contact id, in the contact frame.
 MJAPI void mj_contactForce(const mjModel* m, const mjData* d, int id, mjtNum result[6]);
 
@@ -672,7 +690,8 @@ MJAPI void mj_loadPluginLibrary(const char* path);
 
 // Scan a directory and load all dynamic libraries. Dynamic libraries in the specified directory
 // are assumed to register one or more plugins. Optionally, if a callback is specified, it is called
-// for each dynamic library encountered that registers plugins.
+// for each dynamic library encountered that registers plugins. A library that fails to load is
+// skipped with a warning.
 MJAPI void mj_loadAllPluginLibraries(const char* directory, mjfPluginLibraryLoadCallback callback);
 
 // Return version number: 1.0.2 is encoded as 102.
@@ -788,6 +807,10 @@ MJAPI void mjv_applyPerturbForce(const mjModel* m, mjData* d, const mjvPerturb* 
 // Return the average of two OpenGL cameras.
 MJAPI mjvGLCamera mjv_averageCamera(const mjvGLCamera* cam1, const mjvGLCamera* cam2);
 
+// Converts a mjvCamera to a mjvGLCamera.
+MJAPI mjvGLCamera mjv_camera2GLCamera(const mjModel* model, const mjData* data,
+                                      const mjvCamera* mjv_camera);
+
 // Select geom, flex or skin with mouse; return bodyid; -1: none selected.
 // Nullable: geomid, flexid, skinid
 MJAPI int mjv_select(const mjModel* m, const mjData* d, const mjvOption* vopt,
@@ -882,7 +905,8 @@ MJAPI void mjr_freeContext(mjrContext* con);
 // Resize offscreen buffers.
 MJAPI void mjr_resizeOffscreen(int width, int height, mjrContext* con);
 
-// Upload texture to GPU, overwriting previous upload if any.
+// Upload texture to GPU, overwriting previous upload if any. A by-reference texture (tex_adr == -1)
+// is decoded with mj_loadTexture.
 MJAPI void mjr_uploadTexture(const mjModel* m, const mjrContext* con, int texid);
 
 // Upload mesh to GPU, overwriting previous upload if any.
@@ -1373,6 +1397,45 @@ MJAPI int mju_boxQP(mjtNum* res, mjtNum* R, int* index, const mjtNum* H, const m
 MJAPI void mju_boxQPmalloc(mjtNum** res, mjtNum** R, int** index, mjtNum** H, mjtNum** g, int n,
                            mjtNum** lower, mjtNum** upper);
 
+// minimize 0.5*x'*H*x + x'*g  s.t. lower <= x <= upper, alower <= A*x <= aupper
+//   inputs:
+//     n           - number of variables
+//     m           - number of rows of A
+//     H           - PSD matrix                n*n
+//     g           - bias vector               n
+//     lower       - lower bounds on x         n
+//     upper       - upper bounds on x         n
+//     A           - constraint matrix         m*n
+//     alower      - lower bounds on A*x       m
+//     aupper      - upper bounds on A*x       m
+//     threshold   - multiplier thresholds     n+m
+//     compliance  - constraint compliances    n+m
+//     active      - active set warmstart      n+m
+//   return value:
+//     number of active constraints, or
+//     -1: H is not PSD, -2: infeasible, -3: unbounded, -4: iteration limit
+//   outputs (required):
+//     res         - solution                  n
+//   outputs (optional):
+//     dual        - constraint multipliers    n+m
+//     active      - constraint states         n+m
+//   notes:
+//     constraints are the n bounds on x followed by the m rows of A
+//     a bound with absolute value mjMAXVAL or larger is ignored, equal bounds are an equality
+//     a positive multiplier corresponds to an upper bound, a negative one to a lower bound
+//     constraint states are 0: inactive, +-1: holds at upper/lower bound, +-2: yields
+//     a constraint with positive compliance is soft: it holds while the absolute value of
+//     its multiplier is below threshold, and is then violated by compliance*(|dual|-threshold)
+//     nonzero values of active are used to warmstart the solver
+//     only the lower triangle of H is read
+//     a singular H is handled with proximal iterations, H = 0 is a linear program
+//     work (if given) must have allocated size n*n + (n+m)*(2*n+m+13)
+// Nullable: dual, active, work, lower, upper, A, alower, aupper, threshold, compliance
+MJAPI int mju_QP(mjtNum* res, mjtNum* dual, int* active, mjtNum* work, const mjtNum* H,
+                 const mjtNum* g, int n, const mjtNum* lower, const mjtNum* upper,
+                 const mjtNum* A, const mjtNum* alower, const mjtNum* aupper, int m,
+                 const mjtNum* threshold, const mjtNum* compliance);
+
 
 //---------------------------------- Miscellaneous -------------------------------------------------
 
@@ -1540,24 +1603,24 @@ MJAPI const mjpPlugin* mjp_getPlugin(const char* name, int* slot);
 // Look up a plugin by the registered slot number that was returned by mjp_registerPlugin.
 MJAPI const mjpPlugin* mjp_getPluginAtSlot(int slot);
 
-// Set default resource provider definition.
-MJAPI void mjp_defaultResourceProvider(mjpResourceProvider* provider);
+// Set default provider definition.
+MJAPI void mjp_defaultProvider(mjpResourceProvider* provider);
 
-// Globally register a resource provider in a thread-safe manner. The provider must have a prefix
+// Globally register a provider in a thread-safe manner. The provider must have a prefix
 // that is not a sub-prefix or super-prefix of any current registered providers.
 // Return a slot number >= 0 on success, -1 on failure.
-MJAPI int mjp_registerResourceProvider(const mjpResourceProvider* provider);
+MJAPI int mjp_registerProvider(const mjpResourceProvider* provider);
 
-// Return the number of globally registered resource providers.
-MJAPI int mjp_resourceProviderCount(void);
+// Return the number of globally registered providers.
+MJAPI int mjp_providerCount(void);
 
-// Return the resource provider with the prefix that matches against the resource name.
+// Return the provider with the prefix that matches against the resource name.
 // If no match, return NULL.
-MJAPI const mjpResourceProvider* mjp_getResourceProvider(const char* resource_name);
+MJAPI const mjpResourceProvider* mjp_findProvider(const char* resource_name);
 
-// Look up a resource provider by slot number returned by mjp_registerResourceProvider.
+// Look up a provider by slot number returned by mjp_registerProvider.
 // If invalid slot number, return NULL.
-MJAPI const mjpResourceProvider* mjp_getResourceProviderAtSlot(int slot);
+MJAPI const mjpResourceProvider* mjp_getProviderAtSlot(int slot);
 
 // Globally register a decoder. This function is thread-safe.
 // If an identical mjpDecoder is already registered, this function does nothing.
@@ -1567,7 +1630,7 @@ MJAPI void mjp_registerDecoder(const mjpDecoder* decoder);
 // Set default resource decoder definition.
 MJAPI void mjp_defaultDecoder(mjpDecoder* decoder);
 
-// Return the resource provider with the prefix that matches against the resource name.
+// Return the decoder that matches against the resource or content type.
 // If no match, return NULL.
 MJAPI const mjpDecoder* mjp_findDecoder(const mjResource* resource, const char* content_type);
 
@@ -1583,11 +1646,21 @@ MJAPI void mjp_defaultEncoder(mjpEncoder* encoder);
 // If no match, return NULL.
 MJAPI const mjpEncoder* mjp_findEncoder(const char* filename, const char* content_type);
 
+// Globally register an archive provider. This function is thread-safe.
+// provider->prefix specifies the filename extension(s) (e.g. .mjz|.zip).
+MJAPI void mjp_registerArchiveProvider(const mjpResourceProvider* provider);
+
+// Return the archive provider that matches against the resource name.
+// If no match, return NULL.
+MJAPI const mjpResourceProvider* mjp_findArchiveProvider(const char* resource_name);
+
+// Return the number of globally registered archive providers.
+MJAPI int mjp_archiveProviderCount(void);
 
 
 //---------------------------------- Resources -----------------------------------------------------
 
-// Open a resource; if the name doesn't have a prefix matching a registered resource provider,
+// Open a resource; if the name doesn't have a prefix matching a registered provider,
 // then the OS filesystem is used.
 // Nullable: dir, vfs, error
 MJAPI mjResource* mju_openResource(const char* dir, const char* name,
@@ -1600,7 +1673,7 @@ MJAPI void mju_closeResource(mjResource* resource);
 // return negative value if error.
 MJAPI int mju_readResource(mjResource* resource, const void** buffer);
 
-// Write resource data via its resource provider, return bytes written or -1 on error.
+// Write resource data via its provider, return bytes written or -1 on error.
 // Nullable: vfs, error
 MJAPI mjtSize mju_writeResource(const char* name, const void* buffer, mjtSize nbytes,
                                 const mjVFS* vfs, char* error, size_t nerror);
@@ -1614,9 +1687,10 @@ MJAPI int mju_isModifiedResource(const mjResource* resource, const char* timesta
 
 // Find the decoder for a resource and return the decoded spec.
 // The caller takes ownership of the spec and is responsible for cleaning it up.
-// Nullable: vfs
+// On failure, return NULL and write the reason to error.
+// Nullable: vfs, error
 MJAPI mjSpec* mju_decodeResource(mjResource* resource, const char* content_type,
-                                 const mjVFS* vfs);
+                                 const mjVFS* vfs, char* error, int error_sz);
 
 
 //---------------------------------- Threads -------------------------------------------------------
@@ -1756,6 +1830,11 @@ MJAPI const char* mjs_setToVelocity(mjsActuator* actuator, double kv);
 MJAPI const char* mjs_setToOrientation(mjsActuator* actuator, double kp, double kv[1],
                                        double dampratio[1], int ctrlspec);
 
+// Set actuator to PID controller.
+MJAPI const char* mjs_setToPID(mjsActuator* actuator, double kp, double kv[1], double dampratio[1],
+                               double ki[1], double imax[1], double slewmax[1], double inheritrange,
+                               int ctrlspec);
+
 // Set actuator to activate damper; return error if any.
 MJAPI const char* mjs_setToDamper(mjsActuator* actuator, double kv);
 
@@ -1776,7 +1855,7 @@ MJAPI const char* mjs_setToAdhesion(mjsActuator* actuator, double gain);
 MJAPI const char* mjs_setToDCMotor(mjsActuator* actuator, double motorconst[2], double resistance,
                                    double nominal[3], double saturation[3], double inductance[2],
                                    double cogging[3], double controller[6], double thermal[6],
-                                   double lugre[5], int input_mode);
+                                   double lugre[5], int ctrlspec);
 
 
 //---------------------------------- Assets --------------------------------------------------------
@@ -1792,7 +1871,8 @@ MJAPI mjsHField* mjs_addHField(mjSpec* s);
 MJAPI mjsSkin* mjs_addSkin(mjSpec* s);
 
 // Add texture.
-MJAPI mjsTexture* mjs_addTexture(mjSpec* s);
+// Nullable: def
+MJAPI mjsTexture* mjs_addTexture(mjSpec* s, const mjsDefault* def);
 
 // Add material.
 // Nullable: def
@@ -1918,6 +1998,9 @@ MJAPI mjString* mjs_getName(mjsElement* element);
 // Get string contents.
 MJAPI const char* mjs_getString(const mjString* source);
 
+// Get entry in string vector, or NULL if out of bounds.
+MJAPI const char* mjs_getInStringVec(const mjStringVec* source, int i);
+
 // Get double array contents and optionally its size.
 // Nullable: size
 MJAPI const double* mjs_getDouble(const mjDoubleVec* source, int* size);
@@ -1943,6 +2026,22 @@ MJAPI int mjs_setFrame(mjsElement* dest, mjsFrame* frame);
 // Resolve alternative orientations to quat; return error if any.
 MJAPI const char* mjs_resolveOrientation(double quat[4], mjtByte degree, const char* sequence,
                                          const mjsOrientation* orientation);
+
+// Fuse the static bodies of the spec with their parents; return the number fused, -1 on error.
+// Nullable: vfs
+MJAPI int mjs_fuseStatic(mjSpec* s, const mjVFS* vfs);
+
+// Discard the visual elements of the spec; return the number discarded, -1 on error.
+// Nullable: vfs
+MJAPI int mjs_discardVisual(mjSpec* s, const mjVFS* vfs);
+
+// Merge the textures and meshes of the spec which would compile to the same asset; return the number
+// merged, -1 on error.
+MJAPI int mjs_dedupAssets(mjSpec* s);
+
+// Make the inertial which compilation infers for a body part of the spec, return 0 on success.
+// Nullable: vfs
+MJAPI int mjs_adoptInertial(mjsBody* body, const mjVFS* vfs);
 
 // Transform body into a frame.
 MJAPI mjsFrame* mjs_bodyToFrame(mjsBody** body);
