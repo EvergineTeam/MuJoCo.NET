@@ -46,7 +46,9 @@ jobs:
 
           echo "::group::win-x64"
           curl -fsSL "$base/mujoco-${VERSION}-windows-x86_64.zip" -o tmp/win.zip
-          unzip -q -j tmp/win.zip '*/bin/mujoco.dll' -d "$dest/win-x64/native"
+          # The archive has no top-level folder and stores its names with backslashes,
+          # so match on the normalised name instead of an unzip pattern.
+          python3 -c "import sys,zipfile; z=zipfile.ZipFile('tmp/win.zip'); open(sys.argv[1],'wb').write(z.read(next(n for n in z.namelist() if n.replace('\\\\','/').endswith('bin/mujoco.dll'))))" "$dest/win-x64/native/mujoco.dll"
           echo "::endgroup::"
 
           # The archives carry libmujoco.so.<version> plus an unversioned symlink. Copy
