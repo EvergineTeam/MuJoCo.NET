@@ -15,3 +15,4 @@
 #define _Bool unsigned char
 
 #include <mujoco/mujoco.h>
+#include <mujoco/mjbatch.h>

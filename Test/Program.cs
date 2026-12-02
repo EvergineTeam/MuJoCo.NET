@@ -120,6 +120,34 @@ namespace Test
 				failures++;
 			}
 
+			// mjbatch.h: the same drop run as four simulations on two threads has to land where
+			// the single mjData above did.
+			mjBatchConfig config;
+			MuJoCo.mjb_defaultConfig(&config);
+			config.nthread = 2;
+
+			mjBatch* batch = MuJoCo.mjb_makeBatch(m, 4, &config, error, 1024);
+			if (batch == null)
+			{
+				Console.Error.WriteLine($"FAIL: mjb_makeBatch: {Marshal.PtrToStringUTF8((IntPtr)error)}");
+				failures++;
+			}
+			else
+			{
+				failures += Check("mjb_nsim", MuJoCo.mjb_nsim(batch), 4);
+				failures += Check("mjb_nthread", MuJoCo.mjb_nthread(batch), 2);
+				failures += Check("mjb_step failures", MuJoCo.mjb_step(batch, null, 0, 1000, (int)mjtStage.mjSTAGE_NONE), 0);
+
+				int nstate = MuJoCo.mjb_nstate(batch);
+				double* qpos = MuJoCo.mjb_stateComponent(batch, (int)mjtState.mjSTATE_QPOS, null);
+				for (int sim = 0; sim < 4; sim++)
+				{
+					failures += Check($"batch sim {sim} z", qpos[(sim * nstate) + 2], d->qpos[2]);
+				}
+
+				MuJoCo.mjb_deleteBatch(batch);
+			}
+
 			MuJoCo.mj_deleteData(d);
 			MuJoCo.mj_deleteModel(m);
 

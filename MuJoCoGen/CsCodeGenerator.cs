@@ -268,6 +268,16 @@ namespace MuJoCoGen
 					&& c.ClassKind != CppClassKind.Class)
 				.ToList();
 
+			// A struct that is only ever forward-declared (mjBatch) is an opaque handle. CppAst
+			// gives it no source location and lists it only as the element of its typedef; it is
+			// emitted empty so that pointers to it stay typed.
+			classes.AddRange(compilation.Typedefs
+				.Where(t => IsMuJoCoElement(t))
+				.Select(t => t.ElementType)
+				.OfType<CppClass>()
+				.Where(c => !c.IsDefinition)
+				.Distinct());
+
 			// Anonymous aggregates (mjVisual's six sub-structs, mjuiItem's union) get a synthesized
 			// name before anything is written, so that fields can refer to them.
 			foreach (var @class in classes)

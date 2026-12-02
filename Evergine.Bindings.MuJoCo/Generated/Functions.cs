@@ -3563,5 +3563,169 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjs_asPlugin", CallingConvention = CallingConvention.Cdecl)]
 		public static extern mjsPlugin* mjs_asPlugin(mjsElement* element);
+
+		/// <summary>
+		/// Set default batch parameters: one thread per logical CPU, one mjData per thread.
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_defaultConfig", CallingConvention = CallingConvention.Cdecl)]
+		public static extern void mjb_defaultConfig(mjBatchConfig* config);
+
+		/// <summary>
+		/// Allocate a batch of nsim simulations of a copy of m; return NULL and write error on failure.
+		/// Nullable: config, error
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_makeBatch", CallingConvention = CallingConvention.Cdecl)]
+		public static extern mjBatch* mjb_makeBatch(mjModel* m, int nsim, mjBatchConfig* config, byte* error, int error_sz);
+
+		/// <summary>
+		/// Free a batch.
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_deleteBatch", CallingConvention = CallingConvention.Cdecl)]
+		public static extern void mjb_deleteBatch(mjBatch* b);
+
+		/// <summary>
+		/// Return size of a state row: mj_stateSize(m, mjSTATE_INTEGRATION).
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_nstate", CallingConvention = CallingConvention.Cdecl)]
+		public static extern int mjb_nstate(mjBatch* b);
+
+		/// <summary>
+		/// Return state rows (nsim x nstate), in mj_getState order.
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_state", CallingConvention = CallingConvention.Cdecl)]
+		public static extern double* mjb_state(mjBatch* b);
+
+		/// <summary>
+		/// Return address of a state component (one mjtState bit) in the first row; rows are nstate apart.
+		/// Nullable: size
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_stateComponent", CallingConvention = CallingConvention.Cdecl)]
+		public static extern double* mjb_stateComponent(mjBatch* b, int component, int* size);
+
+		/// <summary>
+		/// Return warning counters (nsim x mjNWARNING).
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_warning", CallingConvention = CallingConvention.Cdecl)]
+		public static extern mjWarningStat* mjb_warning(mjBatch* b);
+
+		/// <summary>
+		/// Advance simulations by nstep calls to mj_step, then compute stages up to stage (mjtStage);
+		/// return number of failed simulations.
+		/// Nullable: ids
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_step", CallingConvention = CallingConvention.Cdecl)]
+		public static extern int mjb_step(mjBatch* b, int* ids, int nid, int nstep, int stage);
+
+		/// <summary>
+		/// Compute stages up to stage (mjtStage) on simulations; return number of failed simulations.
+		/// Nullable: ids
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_forward", CallingConvention = CallingConvention.Cdecl)]
+		public static extern int mjb_forward(mjBatch* b, int* ids, int nid, int stage);
+
+		/// <summary>
+		/// Reset simulations to keyframes (key, per simulation; -1 or NULL: defaults), then compute stages;
+		/// return number failed.
+		/// Nullable: ids, key
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_reset", CallingConvention = CallingConvention.Cdecl)]
+		public static extern int mjb_reset(mjBatch* b, int* ids, int nid, int* key, int stage);
+
+		/// <summary>
+		/// Return status of each simulation's last call (nsim): nonzero if it raised an error.
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_status", CallingConvention = CallingConvention.Cdecl)]
+		public static extern int* mjb_status(mjBatch* b);
+
+		/// <summary>
+		/// Return error message of simulation's last call, or "" if none.
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_error", CallingConvention = CallingConvention.Cdecl)]
+		public static extern byte* mjb_error(mjBatch* b, int sim);
+
+		/// <summary>
+		/// Copy mjData field out after every call; return its storage (nsim x size), NULL if invalid.
+		/// Nullable: size, elemsize
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_output", CallingConvention = CallingConvention.Cdecl)]
+		public static extern void* mjb_output(mjBatch* b, [MarshalAs(UnmanagedType.LPUTF8Str)] string name, int* size, int* elemsize);
+
+		/// <summary>
+		/// Give mjModel field per-simulation values; return its storage (nsim x size), NULL if invalid.
+		/// Nullable: size, elemsize
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_expand", CallingConvention = CallingConvention.Cdecl)]
+		public static extern void* mjb_expand(mjBatch* b, [MarshalAs(UnmanagedType.LPUTF8Str)] string name, int* size, int* elemsize);
+
+		/// <summary>
+		/// Return storage (nsim x size) of mjModel field if expanded, without expanding it; NULL if not.
+		/// Nullable: size, elemsize
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_expanded", CallingConvention = CallingConvention.Cdecl)]
+		public static extern void* mjb_expanded(mjBatch* b, [MarshalAs(UnmanagedType.LPUTF8Str)] string name, int* size, int* elemsize);
+
+		/// <summary>
+		/// Run mj_setConst on each simulation's model; return number of failed simulations.
+		/// Nullable: ids
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_setConst", CallingConvention = CallingConvention.Cdecl)]
+		public static extern int mjb_setConst(mjBatch* b, int* ids, int nid);
+
+		/// <summary>
+		/// Run simulation i on models[i], the caller's, instead of the batch's model; NULL: the batch's.
+		/// Nullable: models
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_setModels", CallingConvention = CallingConvention.Cdecl)]
+		public static extern void mjb_setModels(mjBatch* b, mjModel** models);
+
+		/// <summary>
+		/// Advance simulations with per-substep controls and records; return number failed.
+		/// Nullable: ids, control, record
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_rollout", CallingConvention = CallingConvention.Cdecl)]
+		public static extern int mjb_rollout(mjBatch* b, int* ids, int nid, int nstep, double* control, int control_spec, mjBatchRecord* record, int nrecord);
+
+		/// <summary>
+		/// Run func on each simulation, saving the state if save is nonzero; return number failed.
+		/// Nullable: ids, arg
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_apply", CallingConvention = CallingConvention.Cdecl)]
+		public static extern int mjb_apply(mjBatch* b, int* ids, int nid, delegate* unmanaged[Cdecl]<mjModel*, mjData*, int, void*, void> func, void* arg, int save);
+
+		/// <summary>
+		/// Write simulation sim's model into m, which has the batch's sizes, such as a copy of mjb_model.
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_getModel", CallingConvention = CallingConvention.Cdecl)]
+		public static extern void mjb_getModel(mjBatch* b, int sim, mjModel* m);
+
+		/// <summary>
+		/// Write simulation sim's state into d, which has the batch's sizes; persistent: its whole mjData.
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_getData", CallingConvention = CallingConvention.Cdecl)]
+		public static extern void mjb_getData(mjBatch* b, int sim, mjData* d);
+
+		/// <summary>
+		/// Return number of simulations.
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_nsim", CallingConvention = CallingConvention.Cdecl)]
+		public static extern int mjb_nsim(mjBatch* b);
+
+		/// <summary>
+		/// Return number of threads, including the caller's.
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_nthread", CallingConvention = CallingConvention.Cdecl)]
+		public static extern int mjb_nthread(mjBatch* b);
+
+		/// <summary>
+		/// Return 1 if the batch keeps one mjData per simulation, 0 otherwise.
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_persistent", CallingConvention = CallingConvention.Cdecl)]
+		public static extern int mjb_persistent(mjBatch* b);
+
+		/// <summary>
+		/// Return the batch's copy of the model.
+		/// </summary>
+		[DllImport("mujoco", EntryPoint = "mjb_model", CallingConvention = CallingConvention.Cdecl)]
+		public static extern mjModel* mjb_model(mjBatch* b);
 	}
 }

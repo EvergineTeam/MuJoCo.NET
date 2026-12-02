@@ -8052,4 +8052,41 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public int otherint;
 	}
+
+	[StructLayout(LayoutKind.Sequential)]
+	public unsafe struct mjBatchConfig
+	{
+		/// <summary>
+		/// threads including the caller's;
+		/// &lt;
+		/// = 0: one per logical CPU
+		/// </summary>
+		public int nthread;
+		/// <summary>
+		/// one mjData per simulation instead of one per thread
+		/// </summary>
+		public byte persistent;
+	}
+
+	[StructLayout(LayoutKind.Sequential)]
+	public unsafe struct mjBatchRecord
+	{
+		/// <summary>
+		/// mjData field (as for mjb_output), NULL: record a state
+		/// </summary>
+		public byte* field;
+		/// <summary>
+		/// mjtState bits of the recorded state
+		/// </summary>
+		public int spec;
+		/// <summary>
+		/// output (n x nstep x size), of the field's type
+		/// </summary>
+		public void* buf;
+	}
+
+	[StructLayout(LayoutKind.Sequential)]
+	public unsafe struct mjBatch
+	{
+	}
 }
