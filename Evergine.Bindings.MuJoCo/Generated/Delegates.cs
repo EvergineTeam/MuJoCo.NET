@@ -129,4 +129,10 @@ namespace Evergine.Bindings.MuJoCo
 	/// </summary>
 	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
 	public unsafe delegate int mjfItemEnable(int category, void* data);
+
+	/// <summary>
+	/// function run on one simulation by mjb_apply
+	/// </summary>
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	public unsafe delegate void mjfBatchFunc(mjModel* m, mjData* d, int sim, void* arg);
 }
