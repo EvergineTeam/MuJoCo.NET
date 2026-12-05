@@ -153,9 +153,11 @@ namespace MuJoCoGen
 				return GetCsFunctionPointerType(functionType2);
 			}
 
+			// Fields expand their arrays inline before reaching here, so an array type at this point
+			// is a parameter, and a C array parameter is a pointer to its first element.
 			if (type is CppArrayType arrayType)
 			{
-				return GetCsTypeName(arrayType.ElementType, isPointer);
+				return GetCsTypeName(arrayType.ElementType, true);
 			}
 
 			return string.Empty;

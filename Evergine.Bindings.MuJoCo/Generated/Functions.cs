@@ -769,7 +769,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// Nullable: cost
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_constraintUpdate", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mj_constraintUpdate(mjModel* m, mjData* d, double* jar, double cost);
+		public static extern void mj_constraintUpdate(mjModel* m, mjData* d, double* jar, double* cost);
 
 		/// <summary>
 		/// Return size of state signature.
@@ -881,7 +881,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// Nullable: jacp, jacr
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_jac", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mj_jac(mjModel* m, mjData* d, double* jacp, double* jacr, double point, int body);
+		public static extern void mj_jac(mjModel* m, mjData* d, double* jacp, double* jacr, double* point, int body);
 
 		/// <summary>
 		/// Compute body frame end-effector Jacobian.
@@ -922,14 +922,14 @@ namespace Evergine.Bindings.MuJoCo
 		/// Nullable: jacPoint, jacAxis
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_jacPointAxis", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mj_jacPointAxis(mjModel* m, mjData* d, double* jacPoint, double* jacAxis, double point, double axis, int body);
+		public static extern void mj_jacPointAxis(mjModel* m, mjData* d, double* jacPoint, double* jacAxis, double* point, double* axis, int body);
 
 		/// <summary>
 		/// Compute 3/6-by-nv Jacobian time derivative of global point attached to given body.
 		/// Nullable: jacp, jacr
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_jacDot", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mj_jacDot(mjModel* m, mjData* d, double* jacp, double* jacr, double point, int body);
+		public static extern void mj_jacDot(mjModel* m, mjData* d, double* jacp, double* jacr, double* point, int body);
 
 		/// <summary>
 		/// Compute subtree angular momentum matrix.
@@ -987,38 +987,38 @@ namespace Evergine.Bindings.MuJoCo
 		/// Nullable: force, torque
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_applyFT", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mj_applyFT(mjModel* m, mjData* d, double force, double torque, double point, int body, double* qfrc_target);
+		public static extern void mj_applyFT(mjModel* m, mjData* d, double* force, double* torque, double* point, int body, double* qfrc_target);
 
 		/// <summary>
 		/// Compute object 6D velocity (rot:lin) in object-centered frame, world/local orientation.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_objectVelocity", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mj_objectVelocity(mjModel* m, mjData* d, int objtype, int objid, double res, int flg_local);
+		public static extern void mj_objectVelocity(mjModel* m, mjData* d, int objtype, int objid, double* res, int flg_local);
 
 		/// <summary>
 		/// Compute object 6D acceleration (rot:lin) in object-centered frame, world/local orientation.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_objectAcceleration", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mj_objectAcceleration(mjModel* m, mjData* d, int objtype, int objid, double res, int flg_local);
+		public static extern void mj_objectAcceleration(mjModel* m, mjData* d, int objtype, int objid, double* res, int flg_local);
 
 		/// <summary>
 		/// Return smallest signed distance between two geoms and optionally segment from geom1 to geom2.
 		/// Nullable: fromto
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_geomDistance", CallingConvention = CallingConvention.Cdecl)]
-		public static extern double mj_geomDistance(mjModel* m, mjData* d, int geom1, int geom2, double distmax, double fromto);
+		public static extern double mj_geomDistance(mjModel* m, mjData* d, int geom1, int geom2, double distmax, double* fromto);
 
 		/// <summary>
 		/// Return 1 if point is inside a site (convex hull for meshes), 0 otherwise.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_insideSite", CallingConvention = CallingConvention.Cdecl)]
-		public static extern int mj_insideSite(mjModel* m, mjData* d, int siteid, double point);
+		public static extern int mj_insideSite(mjModel* m, mjData* d, int siteid, double* point);
 
 		/// <summary>
 		/// Extract 6D force:torque given contact id, in the contact frame.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_contactForce", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mj_contactForce(mjModel* m, mjData* d, int id, double result);
+		public static extern void mj_contactForce(mjModel* m, mjData* d, int id, double* result);
 
 		/// <summary>
 		/// Compute velocity by finite-differencing two positions.
@@ -1042,7 +1042,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// Map from body local to global Cartesian coordinates, sameframe takes values from mjtSameFrame.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_local2Global", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mj_local2Global(mjData* d, double xpos, double xmat, double pos, double quat, int body, byte sameframe);
+		public static extern void mj_local2Global(mjData* d, double* xpos, double* xmat, double* pos, double* quat, int body, byte sameframe);
 
 		/// <summary>
 		/// Sum all body masses.
@@ -1097,7 +1097,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// Nullable: geomgroup, geomid, normal
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_ray", CallingConvention = CallingConvention.Cdecl)]
-		public static extern double mj_ray(mjModel* m, mjData* d, double pnt, double vec, byte* geomgroup, byte flg_static, int bodyexclude, int geomid, double normal);
+		public static extern double mj_ray(mjModel* m, mjData* d, double* pnt, double* vec, byte* geomgroup, byte flg_static, int bodyexclude, int* geomid, double* normal);
 
 		/// <summary>
 		/// Intersect multiple rays emanating from a single point, compute normals if given.
@@ -1106,28 +1106,28 @@ namespace Evergine.Bindings.MuJoCo
 		/// Nullable: geomgroup, geomid, normal
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_multiRay", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mj_multiRay(mjModel* m, mjData* d, double pnt, double* vec, byte* geomgroup, byte flg_static, int bodyexclude, int* geomid, double* dist, double* normal, int nray, double cutoff);
+		public static extern void mj_multiRay(mjModel* m, mjData* d, double* pnt, double* vec, byte* geomgroup, byte flg_static, int bodyexclude, int* geomid, double* dist, double* normal, int nray, double cutoff);
 
 		/// <summary>
 		/// Intersect ray with hfield; return nearest distance or -1 if no intersection.
 		/// Nullable: normal
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_rayHfield", CallingConvention = CallingConvention.Cdecl)]
-		public static extern double mj_rayHfield(mjModel* m, mjData* d, int geomid, double pnt, double vec, double normal);
+		public static extern double mj_rayHfield(mjModel* m, mjData* d, int geomid, double* pnt, double* vec, double* normal);
 
 		/// <summary>
 		/// Intersect ray with mesh; return nearest distance or -1 if no intersection.
 		/// Nullable: normal
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_rayMesh", CallingConvention = CallingConvention.Cdecl)]
-		public static extern double mj_rayMesh(mjModel* m, mjData* d, int geomid, double pnt, double vec, double normal);
+		public static extern double mj_rayMesh(mjModel* m, mjData* d, int geomid, double* pnt, double* vec, double* normal);
 
 		/// <summary>
 		/// Intersect ray with pure geom; return nearest distance or -1 if no intersection.
 		/// Nullable: normal
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_rayGeom", CallingConvention = CallingConvention.Cdecl)]
-		public static extern double mju_rayGeom(double pos, double mat, double size, double pnt, double vec, int geomtype, double normal);
+		public static extern double mju_rayGeom(double* pos, double* mat, double* size, double* pnt, double* vec, int geomtype, double* normal);
 
 		/// <summary>
 		/// Intersect ray with flex; return nearest distance or -1 if no intersection,
@@ -1135,7 +1135,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// Nullable: vertid, normal
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mj_rayFlex", CallingConvention = CallingConvention.Cdecl)]
-		public static extern double mj_rayFlex(mjModel* m, mjData* d, int flex_layer, byte flg_vert, byte flg_edge, byte flg_face, byte flg_skin, int flexid, double pnt, double vec, int vertid, double normal);
+		public static extern double mj_rayFlex(mjModel* m, mjData* d, int flex_layer, byte flg_vert, byte flg_edge, byte flg_face, byte flg_skin, int flexid, double* pnt, double* vec, int* vertid, double* normal);
 
 		/// <summary>
 		/// Intersect ray with skin; return nearest distance or -1 if no intersection,
@@ -1143,7 +1143,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// Nullable: vertid
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_raySkin", CallingConvention = CallingConvention.Cdecl)]
-		public static extern double mju_raySkin(int nface, int nvert, int* face, float* vert, double pnt, double vec, int vertid);
+		public static extern double mju_raySkin(int nface, int nvert, int* face, float* vert, double* pnt, double* vec, int* vertid);
 
 		/// <summary>
 		/// Set default camera.
@@ -1167,25 +1167,25 @@ namespace Evergine.Bindings.MuJoCo
 		/// Transform pose from room to model space.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjv_room2model", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mjv_room2model(double modelpos, double modelquat, double roompos, double roomquat, mjvScene* scn);
+		public static extern void mjv_room2model(double* modelpos, double* modelquat, double* roompos, double* roomquat, mjvScene* scn);
 
 		/// <summary>
 		/// Transform pose from model to room space.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjv_model2room", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mjv_model2room(double roompos, double roomquat, double modelpos, double modelquat, mjvScene* scn);
+		public static extern void mjv_model2room(double* roompos, double* roomquat, double* modelpos, double* modelquat, mjvScene* scn);
 
 		/// <summary>
 		/// Get camera info in model space; average left and right OpenGL cameras.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjv_cameraInModel", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mjv_cameraInModel(double headpos, double forward, double up, mjvScene* scn);
+		public static extern void mjv_cameraInModel(double* headpos, double* forward, double* up, mjvScene* scn);
 
 		/// <summary>
 		/// Get camera info in room space; average left and right OpenGL cameras.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjv_cameraInRoom", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mjv_cameraInRoom(double headpos, double forward, double up, mjvScene* scn);
+		public static extern void mjv_cameraInRoom(double* headpos, double* forward, double* up, mjvScene* scn);
 
 		/// <summary>
 		/// Get frustum height at unit distance from camera; average left and right OpenGL cameras.
@@ -1197,7 +1197,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// Rotate 3D vec in horizontal plane by angle between (0,1) and (forward_x,forward_y).
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjv_alignToCamera", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mjv_alignToCamera(double res, double vec, double forward);
+		public static extern void mjv_alignToCamera(double* res, double* vec, double* forward);
 
 		/// <summary>
 		/// Move camera with mouse; action is mjtMouse.
@@ -1215,7 +1215,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// Move model with mouse; action is mjtMouse.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjv_moveModel", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mjv_moveModel(mjModel* m, int action, double reldx, double reldy, double roomup, mjvScene* scn);
+		public static extern void mjv_moveModel(mjModel* m, int action, double reldx, double reldy, double* roomup, mjvScene* scn);
 
 		/// <summary>
 		/// Copy perturb pos,quat from selected body; set scale for perturbation.
@@ -1253,7 +1253,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// Nullable: geomid, flexid, skinid
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjv_select", CallingConvention = CallingConvention.Cdecl)]
-		public static extern int mjv_select(mjModel* m, mjData* d, mjvOption* vopt, double aspectratio, double relx, double rely, mjvScene* scn, double selpnt, int geomid, int flexid, int skinid);
+		public static extern int mjv_select(mjModel* m, mjData* d, mjvOption* vopt, double aspectratio, double relx, double rely, mjvScene* scn, double* selpnt, int* geomid, int* flexid, int* skinid);
 
 		/// <summary>
 		/// Set default visualization options.
@@ -1272,7 +1272,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// Nullable: size, pos, mat, rgba
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjv_initGeom", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mjv_initGeom(mjvGeom* geom, int type, double size, double pos, double mat, float rgba);
+		public static extern void mjv_initGeom(mjvGeom* geom, int type, double* size, double* pos, double* mat, float* rgba);
 
 		/// <summary>
 		/// Set (type, size, pos, mat) for connector-type geom between given points.
@@ -1280,7 +1280,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// Width of mjGEOM_LINE is denominated in pixels.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjv_connector", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mjv_connector(mjvGeom* geom, int type, double width, double from, double to);
+		public static extern void mjv_connector(mjvGeom* geom, int type, double width, double* from, double* to);
 
 		/// <summary>
 		/// Set default abstract scene.
@@ -1342,14 +1342,14 @@ namespace Evergine.Bindings.MuJoCo
 		/// Nullable: headpos, forward, up, right
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjv_cameraFrame", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mjv_cameraFrame(double headpos, double forward, double up, double right, mjData* d, mjvCamera* cam);
+		public static extern void mjv_cameraFrame(double* headpos, double* forward, double* up, double* right, mjData* d, mjvCamera* cam);
 
 		/// <summary>
 		/// Compute camera frustum: vertical, horizontal, and clip planes.
 		/// Nullable: zver, zhor, zclip
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjv_cameraFrustum", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mjv_cameraFrustum(float zver, float zhor, float zclip, mjModel* m, mjvCamera* cam);
+		public static extern void mjv_cameraFrustum(float* zver, float* zhor, float* zclip, mjModel* m, mjvCamera* cam);
 
 		/// <summary>
 		/// Set default mjrContext.
@@ -1679,121 +1679,121 @@ namespace Evergine.Bindings.MuJoCo
 		/// Set res = 0.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_zero3", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_zero3(double res);
+		public static extern void mju_zero3(double* res);
 
 		/// <summary>
 		/// Set res = vec.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_copy3", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_copy3(double res, double data);
+		public static extern void mju_copy3(double* res, double* data);
 
 		/// <summary>
 		/// Set res = vec*scl.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_scl3", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_scl3(double res, double vec, double scl);
+		public static extern void mju_scl3(double* res, double* vec, double scl);
 
 		/// <summary>
 		/// Set res = vec1 + vec2.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_add3", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_add3(double res, double vec1, double vec2);
+		public static extern void mju_add3(double* res, double* vec1, double* vec2);
 
 		/// <summary>
 		/// Set res = vec1 - vec2.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_sub3", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_sub3(double res, double vec1, double vec2);
+		public static extern void mju_sub3(double* res, double* vec1, double* vec2);
 
 		/// <summary>
 		/// Set res = res + vec.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_addTo3", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_addTo3(double res, double vec);
+		public static extern void mju_addTo3(double* res, double* vec);
 
 		/// <summary>
 		/// Set res = res - vec.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_subFrom3", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_subFrom3(double res, double vec);
+		public static extern void mju_subFrom3(double* res, double* vec);
 
 		/// <summary>
 		/// Set res = res + vec*scl.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_addToScl3", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_addToScl3(double res, double vec, double scl);
+		public static extern void mju_addToScl3(double* res, double* vec, double scl);
 
 		/// <summary>
 		/// Set res = vec1 + vec2*scl.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_addScl3", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_addScl3(double res, double vec1, double vec2, double scl);
+		public static extern void mju_addScl3(double* res, double* vec1, double* vec2, double scl);
 
 		/// <summary>
 		/// Normalize vector; return length before normalization.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_normalize3", CallingConvention = CallingConvention.Cdecl)]
-		public static extern double mju_normalize3(double vec);
+		public static extern double mju_normalize3(double* vec);
 
 		/// <summary>
 		/// Return vector length (without normalizing the vector).
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_norm3", CallingConvention = CallingConvention.Cdecl)]
-		public static extern double mju_norm3(double vec);
+		public static extern double mju_norm3(double* vec);
 
 		/// <summary>
 		/// Return dot-product of vec1 and vec2.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_dot3", CallingConvention = CallingConvention.Cdecl)]
-		public static extern double mju_dot3(double vec1, double vec2);
+		public static extern double mju_dot3(double* vec1, double* vec2);
 
 		/// <summary>
 		/// Return Cartesian distance between 3D vectors pos1 and pos2.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_dist3", CallingConvention = CallingConvention.Cdecl)]
-		public static extern double mju_dist3(double pos1, double pos2);
+		public static extern double mju_dist3(double* pos1, double* pos2);
 
 		/// <summary>
 		/// Multiply 3-by-3 matrix by vector: res = mat * vec.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_mulMatVec3", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_mulMatVec3(double res, double mat, double vec);
+		public static extern void mju_mulMatVec3(double* res, double* mat, double* vec);
 
 		/// <summary>
 		/// Multiply transposed 3-by-3 matrix by vector: res = mat' * vec.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_mulMatTVec3", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_mulMatTVec3(double res, double mat, double vec);
+		public static extern void mju_mulMatTVec3(double* res, double* mat, double* vec);
 
 		/// <summary>
 		/// Compute cross-product: res = cross(a, b).
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_cross", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_cross(double res, double a, double b);
+		public static extern void mju_cross(double* res, double* a, double* b);
 
 		/// <summary>
 		/// Set res = 0.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_zero4", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_zero4(double res);
+		public static extern void mju_zero4(double* res);
 
 		/// <summary>
 		/// Set res = (1,0,0,0).
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_unit4", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_unit4(double res);
+		public static extern void mju_unit4(double* res);
 
 		/// <summary>
 		/// Set res = vec.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_copy4", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_copy4(double res, double data);
+		public static extern void mju_copy4(double* res, double* data);
 
 		/// <summary>
 		/// Normalize vector; return length before normalization.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_normalize4", CallingConvention = CallingConvention.Cdecl)]
-		public static extern double mju_normalize4(double vec);
+		public static extern double mju_normalize4(double* vec);
 
 		/// <summary>
 		/// Set res = 0.
@@ -1951,7 +1951,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// Nullable: rotnew2old
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_transformSpatial", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_transformSpatial(double res, double vec, int flg_force, double newpos, double oldpos, double rotnew2old);
+		public static extern void mju_transformSpatial(double* res, double* vec, int flg_force, double* newpos, double* oldpos, double* rotnew2old);
 
 		/// <summary>
 		/// Convert matrix from dense to sparse.
@@ -1976,105 +1976,105 @@ namespace Evergine.Bindings.MuJoCo
 		/// Rotate vector by quaternion.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_rotVecQuat", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_rotVecQuat(double res, double vec, double quat);
+		public static extern void mju_rotVecQuat(double* res, double* vec, double* quat);
 
 		/// <summary>
 		/// Conjugate quaternion, corresponding to opposite rotation.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_negQuat", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_negQuat(double res, double quat);
+		public static extern void mju_negQuat(double* res, double* quat);
 
 		/// <summary>
 		/// Multiply quaternions.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_mulQuat", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_mulQuat(double res, double quat1, double quat2);
+		public static extern void mju_mulQuat(double* res, double* quat1, double* quat2);
 
 		/// <summary>
 		/// Multiply quaternion and axis.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_mulQuatAxis", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_mulQuatAxis(double res, double quat, double axis);
+		public static extern void mju_mulQuatAxis(double* res, double* quat, double* axis);
 
 		/// <summary>
 		/// Convert axisAngle to quaternion.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_axisAngle2Quat", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_axisAngle2Quat(double res, double axis, double angle);
+		public static extern void mju_axisAngle2Quat(double* res, double* axis, double angle);
 
 		/// <summary>
 		/// Convert quaternion (corresponding to orientation difference) to 3D velocity.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_quat2Vel", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_quat2Vel(double res, double quat, double dt);
+		public static extern void mju_quat2Vel(double* res, double* quat, double dt);
 
 		/// <summary>
 		/// Subtract quaternions, express as 3D velocity: qb*quat(res) = qa.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_subQuat", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_subQuat(double res, double qa, double qb);
+		public static extern void mju_subQuat(double* res, double* qa, double* qb);
 
 		/// <summary>
 		/// Convert quaternion to 3D rotation matrix.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_quat2Mat", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_quat2Mat(double res, double quat);
+		public static extern void mju_quat2Mat(double* res, double* quat);
 
 		/// <summary>
 		/// Convert 3D rotation matrix to quaternion.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_mat2Quat", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_mat2Quat(double quat, double mat);
+		public static extern void mju_mat2Quat(double* quat, double* mat);
 
 		/// <summary>
 		/// Compute time-derivative of quaternion, given 3D rotational velocity.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_derivQuat", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_derivQuat(double res, double quat, double vel);
+		public static extern void mju_derivQuat(double* res, double* quat, double* vel);
 
 		/// <summary>
 		/// Integrate quaternion given 3D angular velocity.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_quatIntegrate", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_quatIntegrate(double quat, double vel, double scale);
+		public static extern void mju_quatIntegrate(double* quat, double* vel, double scale);
 
 		/// <summary>
 		/// Construct quaternion performing rotation from z-axis to given vector.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_quatZ2Vec", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_quatZ2Vec(double quat, double vec);
+		public static extern void mju_quatZ2Vec(double* quat, double* vec);
 
 		/// <summary>
 		/// Extract 3D rotation from an arbitrary 3x3 matrix by refining the input quaternion.
 		/// Return the number of iterations required to converge.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_mat2Rot", CallingConvention = CallingConvention.Cdecl)]
-		public static extern int mju_mat2Rot(double quat, double mat);
+		public static extern int mju_mat2Rot(double* quat, double* mat);
 
 		/// <summary>
 		/// Convert sequence of Euler angles (radians) to quaternion.
 		/// seq[0,1,2] must be in 'xyzXYZ', lower/upper-case mean intrinsic/extrinsic rotations.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_euler2Quat", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_euler2Quat(double quat, double euler, [MarshalAs(UnmanagedType.LPUTF8Str)] string seq);
+		public static extern void mju_euler2Quat(double* quat, double* euler, [MarshalAs(UnmanagedType.LPUTF8Str)] string seq);
 
 		/// <summary>
 		/// Multiply two poses.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_mulPose", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_mulPose(double posres, double quatres, double pos1, double quat1, double pos2, double quat2);
+		public static extern void mju_mulPose(double* posres, double* quatres, double* pos1, double* quat1, double* pos2, double* quat2);
 
 		/// <summary>
 		/// Conjugate pose, corresponding to the opposite spatial transformation.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_negPose", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_negPose(double posres, double quatres, double pos, double quat);
+		public static extern void mju_negPose(double* posres, double* quatres, double* pos, double* quat);
 
 		/// <summary>
 		/// Transform vector by pose.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_trnVecPose", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mju_trnVecPose(double res, double pos, double quat, double vec);
+		public static extern void mju_trnVecPose(double* res, double* pos, double* quat, double* vec);
 
 		/// <summary>
 		/// Cholesky decomposition: mat = L*L'; return rank, decomposition performed in-place into mat.
@@ -2139,7 +2139,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// Eigenvalue decomposition of symmetric 3x3 matrix, mat = eigvec * diag(eigval) * eigvec'.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_eig3", CallingConvention = CallingConvention.Cdecl)]
-		public static extern int mju_eig3(double eigval, double eigvec, double quat, double mat);
+		public static extern int mju_eig3(double* eigval, double* eigvec, double* quat, double* mat);
 
 		/// <summary>
 		/// minimize 0.5*x'*H*x + x'*g  s.t. lower
@@ -2233,19 +2233,19 @@ namespace Evergine.Bindings.MuJoCo
 		/// Muscle active force, prm = (range[2], force, scale, lmin, lmax, vmax, fpmax, fvmax).
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_muscleGain", CallingConvention = CallingConvention.Cdecl)]
-		public static extern double mju_muscleGain(double len, double vel, double lengthrange, double acc0, double prm);
+		public static extern double mju_muscleGain(double len, double vel, double* lengthrange, double acc0, double* prm);
 
 		/// <summary>
 		/// Muscle passive force, prm = (range[2], force, scale, lmin, lmax, vmax, fpmax, fvmax).
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_muscleBias", CallingConvention = CallingConvention.Cdecl)]
-		public static extern double mju_muscleBias(double len, double lengthrange, double acc0, double prm);
+		public static extern double mju_muscleBias(double len, double* lengthrange, double acc0, double* prm);
 
 		/// <summary>
 		/// Muscle activation dynamics, prm = (tau_act, tau_deact, smoothing_width).
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mju_muscleDynamics", CallingConvention = CallingConvention.Cdecl)]
-		public static extern double mju_muscleDynamics(double ctrl, double act, double prm);
+		public static extern double mju_muscleDynamics(double ctrl, double act, double* prm);
 
 		/// <summary>
 		/// Convert contact force to pyramid representation.
@@ -2405,13 +2405,13 @@ namespace Evergine.Bindings.MuJoCo
 		/// signed distance function
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjc_distance", CallingConvention = CallingConvention.Cdecl)]
-		public static extern double mjc_distance(mjModel* m, mjData* d, mjSDF* s, double x);
+		public static extern double mjc_distance(mjModel* m, mjData* d, mjSDF* s, double* x);
 
 		/// <summary>
 		/// gradient of sdf
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjc_gradient", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mjc_gradient(mjModel* m, mjData* d, mjSDF* s, double gradient, double x);
+		public static extern void mjc_gradient(mjModel* m, mjData* d, mjSDF* s, double* gradient, double* x);
 
 		/// <summary>
 		/// Finite differenced transition matrices (control theory notation)
@@ -2453,14 +2453,14 @@ namespace Evergine.Bindings.MuJoCo
 		/// Nullable: Da, Db
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjd_subQuat", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mjd_subQuat(double qa, double qb, double Da, double Db);
+		public static extern void mjd_subQuat(double* qa, double* qb, double* Da, double* Db);
 
 		/// <summary>
 		/// Derivatives of mju_quatIntegrate.
 		/// Nullable: Dquat, Dvel, Dscale
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjd_quatIntegrate", CallingConvention = CallingConvention.Cdecl)]
-		public static extern void mjd_quatIntegrate(double vel, double scale, double Dquat, double Dvel, double Dscale);
+		public static extern void mjd_quatIntegrate(double* vel, double scale, double* Dquat, double* Dvel, double* Dscale);
 
 		/// <summary>
 		/// Set default plugin definition.
@@ -2741,7 +2741,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// Nullable: type, dof, count, cellcount, spacing, scale, pos, quat, origin, file, vfs
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjs_makeFlex", CallingConvention = CallingConvention.Cdecl)]
-		public static extern mjsFlex* mjs_makeFlex(mjsBody* body, [MarshalAs(UnmanagedType.LPUTF8Str)] string name, [MarshalAs(UnmanagedType.LPUTF8Str)] string type, int dim, [MarshalAs(UnmanagedType.LPUTF8Str)] string dof, int count, int cellcount, double spacing, double scale, double radius, double mass, double inertiabox, int equality, int rigid, int flatskin, int elastic2d, double pos, double quat, double origin, [MarshalAs(UnmanagedType.LPUTF8Str)] string file, mjVFS* vfs);
+		public static extern mjsFlex* mjs_makeFlex(mjsBody* body, [MarshalAs(UnmanagedType.LPUTF8Str)] string name, [MarshalAs(UnmanagedType.LPUTF8Str)] string type, int dim, [MarshalAs(UnmanagedType.LPUTF8Str)] string dof, int* count, int* cellcount, double* spacing, double* scale, double radius, double mass, double inertiabox, int equality, int rigid, int flatskin, int elastic2d, double* pos, double* quat, double* origin, [MarshalAs(UnmanagedType.LPUTF8Str)] string file, mjVFS* vfs);
 
 		/// <summary>
 		/// Add contact pair.
@@ -2841,13 +2841,13 @@ namespace Evergine.Bindings.MuJoCo
 		/// Set actuator to position; return error if any.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjs_setToPosition", CallingConvention = CallingConvention.Cdecl)]
-		public static extern byte* mjs_setToPosition(mjsActuator* actuator, double kp, double kv, double dampratio, double timeconst, double inheritrange);
+		public static extern byte* mjs_setToPosition(mjsActuator* actuator, double kp, double* kv, double* dampratio, double* timeconst, double inheritrange);
 
 		/// <summary>
 		/// Set actuator to integrated velocity; return error if any.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjs_setToIntVelocity", CallingConvention = CallingConvention.Cdecl)]
-		public static extern byte* mjs_setToIntVelocity(mjsActuator* actuator, double kp, double kv, double dampratio, double timeconst, double inheritrange);
+		public static extern byte* mjs_setToIntVelocity(mjsActuator* actuator, double kp, double* kv, double* dampratio, double* timeconst, double inheritrange);
 
 		/// <summary>
 		/// Set actuator to velocity servo; return error if any.
@@ -2859,13 +2859,13 @@ namespace Evergine.Bindings.MuJoCo
 		/// Set actuator to orientation servo.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjs_setToOrientation", CallingConvention = CallingConvention.Cdecl)]
-		public static extern byte* mjs_setToOrientation(mjsActuator* actuator, double kp, double kv, double dampratio, int ctrlspec);
+		public static extern byte* mjs_setToOrientation(mjsActuator* actuator, double kp, double* kv, double* dampratio, int ctrlspec);
 
 		/// <summary>
 		/// Set actuator to PID controller.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjs_setToPID", CallingConvention = CallingConvention.Cdecl)]
-		public static extern byte* mjs_setToPID(mjsActuator* actuator, double kp, double kv, double dampratio, double ki, double imax, double slewmax, double inheritrange, int ctrlspec);
+		public static extern byte* mjs_setToPID(mjsActuator* actuator, double kp, double* kv, double* dampratio, double* ki, double* imax, double* slewmax, double inheritrange, int ctrlspec);
 
 		/// <summary>
 		/// Set actuator to activate damper; return error if any.
@@ -2883,7 +2883,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// Set actuator to muscle; return error if any.a
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjs_setToMuscle", CallingConvention = CallingConvention.Cdecl)]
-		public static extern byte* mjs_setToMuscle(mjsActuator* actuator, double timeconst, double tausmooth, double range, double force, double scale, double lmin, double lmax, double vmax, double fpmax, double fvmax);
+		public static extern byte* mjs_setToMuscle(mjsActuator* actuator, double* timeconst, double tausmooth, double* range, double force, double scale, double lmin, double lmax, double vmax, double fpmax, double fvmax);
 
 		/// <summary>
 		/// Set actuator to active adhesion; return error if any.
@@ -2896,7 +2896,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// Nullable: motorconst, nominal, saturation, inductance, cogging, controller, thermal, lugre
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjs_setToDCMotor", CallingConvention = CallingConvention.Cdecl)]
-		public static extern byte* mjs_setToDCMotor(mjsActuator* actuator, double motorconst, double resistance, double nominal, double saturation, double inductance, double cogging, double controller, double thermal, double lugre, int ctrlspec);
+		public static extern byte* mjs_setToDCMotor(mjsActuator* actuator, double* motorconst, double resistance, double* nominal, double* saturation, double* inductance, double* cogging, double* controller, double* thermal, double* lugre, int ctrlspec);
 
 		/// <summary>
 		/// Add mesh.
@@ -3202,7 +3202,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// Resolve alternative orientations to quat; return error if any.
 		/// </summary>
 		[DllImport("mujoco", EntryPoint = "mjs_resolveOrientation", CallingConvention = CallingConvention.Cdecl)]
-		public static extern byte* mjs_resolveOrientation(double quat, byte degree, [MarshalAs(UnmanagedType.LPUTF8Str)] string sequence, mjsOrientation* orientation);
+		public static extern byte* mjs_resolveOrientation(double* quat, byte degree, [MarshalAs(UnmanagedType.LPUTF8Str)] string sequence, mjsOrientation* orientation);
 
 		/// <summary>
 		/// Fuse the static bodies of the spec with their parents; return the number fused, -1 on error.
