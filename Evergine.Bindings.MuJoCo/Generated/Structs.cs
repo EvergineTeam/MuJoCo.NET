@@ -7123,23 +7123,23 @@ namespace Evergine.Bindings.MuJoCo
 		/// <summary>
 		/// signed distance from the surface
 		/// </summary>
-		public delegate* unmanaged[Cdecl]<double, mjData*, int, double> sdf_distance;
+		public delegate* unmanaged[Cdecl]<double*, mjData*, int, double> sdf_distance;
 		/// <summary>
 		/// gradient of distance with respect to local coordinates
 		/// </summary>
-		public delegate* unmanaged[Cdecl]<double, double, mjData*, int, void> sdf_gradient;
+		public delegate* unmanaged[Cdecl]<double*, double*, mjData*, int, void> sdf_gradient;
 		/// <summary>
 		/// called during compilation for marching cubes
 		/// </summary>
-		public delegate* unmanaged[Cdecl]<double, double*, double> sdf_staticdistance;
+		public delegate* unmanaged[Cdecl]<double*, double*, double> sdf_staticdistance;
 		/// <summary>
 		/// convert attributes and provide defaults if not present
 		/// </summary>
-		public delegate* unmanaged[Cdecl]<double, byte*, byte*, void> sdf_attribute;
+		public delegate* unmanaged[Cdecl]<double*, byte*, byte*, void> sdf_attribute;
 		/// <summary>
 		/// bounding box of implicit surface
 		/// </summary>
-		public delegate* unmanaged[Cdecl]<double, double*, void> sdf_aabb;
+		public delegate* unmanaged[Cdecl]<double*, double*, void> sdf_aabb;
 	}
 
 	[StructLayout(LayoutKind.Sequential)]

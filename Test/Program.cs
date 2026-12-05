@@ -120,6 +120,31 @@ namespace Test
 				failures++;
 			}
 
+			// C array parameters (mjtNum pnt[3], int geomid[1]) are pointers: a ray cast straight
+			// down from z=2 has to hit the resting ball's top and report its geom and normal.
+			double* pnt = stackalloc double[] { 0, 0, 2 };
+			double* vec = stackalloc double[] { 0, 0, -1 };
+			double* normal = stackalloc double[3];
+			int geomid = -1;
+			double distance = MuJoCo.mj_ray(m, d, pnt, vec, null, 1, -1, &geomid, normal);
+			failures += Check("mj_ray distance", Math.Round(distance, 6), Math.Round(2 - (d->qpos[2] + 0.1), 6));
+			failures += Check("mj_ray geomid", geomid, 1);
+			failures += Check("mj_ray normal z", Math.Round(normal[2], 6), 1.0);
+
+			double* velocity = stackalloc double[6];
+			MuJoCo.mj_objectVelocity(m, d, (int)mjtObj.mjOBJ_BODY, 1, velocity, 0);
+			if (!(Math.Abs(velocity[5]) < 1e-3))
+			{
+				Console.Error.WriteLine($"FAIL: mj_objectVelocity vz = {velocity[5]}, expected ~0 at rest");
+				failures++;
+			}
+
+			double* axis = stackalloc double[] { 0, 0, 1 };
+			double* quat = stackalloc double[4];
+			MuJoCo.mju_axisAngle2Quat(quat, axis, Math.PI);
+			failures += Check("mju_axisAngle2Quat w", Math.Round(quat[0], 9), 0.0);
+			failures += Check("mju_axisAngle2Quat z", Math.Round(quat[3], 9), 1.0);
+
 			// mjbatch.h: the same drop run as four simulations on two threads has to land where
 			// the single mjData above did.
 			mjBatchConfig config;
