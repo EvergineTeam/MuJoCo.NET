@@ -4,7 +4,7 @@ toolbox: 1.25.0
 package:
   id: Evergine.Bindings.MuJoCo
   project: Evergine.Bindings.MuJoCo/Evergine.Bindings.MuJoCo.csproj
-  target-framework: net10.0
+  target-framework: net11.0
   runtime-identifier: ""
 
 upstream:
