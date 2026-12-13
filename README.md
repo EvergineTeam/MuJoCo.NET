@@ -8,6 +8,8 @@ This binding is generated from the MuJoCo release:
 [![CD](https://github.com/EvergineTeam/MuJoCo.NET/actions/workflows/CD.yml/badge.svg)](https://github.com/EvergineTeam/MuJoCo.NET/actions/workflows/CD.yml)
 [![Nuget](https://img.shields.io/nuget/v/Evergine.Bindings.MuJoCo?logo=nuget)](https://www.nuget.org/packages/Evergine.Bindings.MuJoCo)
 
+> Targets .NET 11 (`net11.0`). On .NET 10, stay on `Evergine.Bindings.MuJoCo` 2026.12.5.8, the last version built for it.
+
 ## Purpose
 
 MuJoCo (*Multi-Joint dynamics with Contact*) is a general-purpose physics engine for robotics,
