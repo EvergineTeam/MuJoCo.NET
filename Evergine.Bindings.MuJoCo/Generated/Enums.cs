@@ -40,7 +40,8 @@ namespace Evergine.Bindings.MuJoCo
 		mjENBL_DIAGEXACT = 32,
 		mjENBL_IPC = 64,
 		mjENBL_SPECULATIVE = 128,
-		mjNENABLE = 8,
+		mjENBL_PRIMALNOSLIP = 256,
+		mjNENABLE = 9,
 	}
 
 	public enum mjtJoint
@@ -174,6 +175,13 @@ namespace Evergine.Bindings.MuJoCo
 	{
 		mjTENDON_FIXED = 0,
 		mjTENDON_SPATIAL = 1,
+	}
+
+	public enum mjtTendonRef
+	{
+		mjTENREF_MEAN = 0,
+		mjTENREF_FIRST = 1,
+		mjTENREF_LAST = 2,
 	}
 
 	public enum mjtWrap
@@ -480,6 +488,7 @@ namespace Evergine.Bindings.MuJoCo
 		mjCNSTR_CONTACT_FRICTIONLESS = 5,
 		mjCNSTR_CONTACT_PYRAMIDAL = 6,
 		mjCNSTR_CONTACT_ELLIPTIC = 7,
+		mjCNSTR_FRICTION_CAPSTAN = 8,
 	}
 
 	public enum mjtConstraintState

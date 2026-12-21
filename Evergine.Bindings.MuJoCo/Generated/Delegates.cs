@@ -113,7 +113,9 @@ namespace Evergine.Bindings.MuJoCo
 	public unsafe delegate int mjfCanDecode(mjResource* resource);
 
 	/// <summary>
-	/// ---------------------------------- Encoder -------------------------------------------------------
+	/// encode an mjSpec (and optional mjModel) into resource-&gt;data; return byte count, or
+	/// &lt;
+	/// 0 on error
 	/// </summary>
 	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
 	public unsafe delegate long mjfEncode(mjSpec* s, mjModel* m, mjVFS* vfs, mjResource* resource);

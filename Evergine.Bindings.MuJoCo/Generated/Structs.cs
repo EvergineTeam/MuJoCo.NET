@@ -106,7 +106,10 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public fixed byte logfile[1024];
 		/// <summary>
-		/// enabled info topic bitmask (default: 0)
+		/// enabled info/debug topic bitmask, 1
+		/// &lt;
+		/// &lt;
+		/// (topic-1) (default: 0)
 		/// </summary>
 		public int topics;
 	}
@@ -298,11 +301,11 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public int disableactuator;
 		/// <summary>
-		/// number of starting points for gradient descent
+		/// deprecated (ignored; SDF pairs cap at mjMAXCONPAIR)
 		/// </summary>
 		public int sdf_initpoints;
 		/// <summary>
-		/// max number of iterations for gradient descent
+		/// max local polish iterations per SDF contact (capped at 3; 0 skips)
 		/// </summary>
 		public int sdf_iterations;
 		/// <summary>
@@ -331,7 +334,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public float fovy;
 		/// <summary>
-		/// inter-pupilary distance for free camera
+		/// inter-pupillary distance for free camera
 		/// </summary>
 		public float ipd;
 		/// <summary>
@@ -818,14 +821,6 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public long nflexbending;
 		/// <summary>
-		/// number of dofs covered by the constant metric factor
-		/// </summary>
-		public long nefm0dof;
-		/// <summary>
-		/// number of non-zeros in the constant metric factor
-		/// </summary>
-		public long nefm0L;
-		/// <summary>
 		/// number of sparse metric factor ordering slots
 		/// </summary>
 		public long nefmCvert;
@@ -838,9 +833,13 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public long nflexshelldata;
 		/// <summary>
-		/// number of finite cells in all interpolated flexes
+		/// number of finite cells/quads in interpolated flexes
 		/// </summary>
 		public long nflexcell;
+		/// <summary>
+		/// number of cage-bound vertices in all shell flexes
+		/// </summary>
+		public long nflexcagevert;
 		/// <summary>
 		/// number of vertices with texture coordinates
 		/// </summary>
@@ -873,6 +872,14 @@ namespace Evergine.Bindings.MuJoCo
 		/// number of ints in mesh auxiliary data
 		/// </summary>
 		public long nmeshgraph;
+		/// <summary>
+		/// number of hull vertices in all meshes
+		/// </summary>
+		public long nmeshhullvert;
+		/// <summary>
+		/// number of 4-wide hull edge blocks in all meshes
+		/// </summary>
+		public long nmeshhullblk;
 		/// <summary>
 		/// number of polygons in all meshes
 		/// </summary>
@@ -922,7 +929,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public long ntex;
 		/// <summary>
-		/// number of bytes in texture rgb data
+		/// number of bytes in texture pixel data
 		/// </summary>
 		public long ntexdata;
 		/// <summary>
@@ -934,7 +941,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public long npair;
 		/// <summary>
-		/// number of excluded geom pairs
+		/// number of excluded body pairs
 		/// </summary>
 		public long nexclude;
 		/// <summary>
@@ -953,6 +960,14 @@ namespace Evergine.Bindings.MuJoCo
 		/// number of wrap objects in all tendon paths
 		/// </summary>
 		public long nwrap;
+		/// <summary>
+		/// number of frictional bends in all tendon paths
+		/// </summary>
+		public long ncap;
+		/// <summary>
+		/// number of non-zeros in sparse ten_Jslip matrix
+		/// </summary>
+		public long nJtenslip;
 		/// <summary>
 		/// number of sensors
 		/// </summary>
@@ -1182,7 +1197,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public byte* body_simple;
 		/// <summary>
-		/// same frame as inertia (mjtSameframe)     (nbody x 1)
+		/// same frame as inertia (mjtSameFrame)     (nbody x 1)
 		/// </summary>
 		public byte* body_sameframe;
 		/// <summary>
@@ -1486,7 +1501,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public int* geom_plugin;
 		/// <summary>
-		/// same frame as body (mjtSameframe)        (ngeom x 1)
+		/// same frame as body (mjtSameFrame)        (ngeom x 1)
 		/// </summary>
 		public byte* geom_sameframe;
 		/// <summary>
@@ -1574,7 +1589,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public int* site_group;
 		/// <summary>
-		/// same frame as body (mjtSameframe)        (nsite x 1)
+		/// same frame as body (mjtSameFrame)        (nsite x 1)
 		/// </summary>
 		public byte* site_sameframe;
 		/// <summary>
@@ -1638,7 +1653,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public double* cam_fovy;
 		/// <summary>
-		/// inter-pupilary distance                  (ncam x 1)
+		/// inter-pupillary distance                 (ncam x 1)
 		/// </summary>
 		public double* cam_ipd;
 		/// <summary>
@@ -1646,7 +1661,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public int* cam_resolution;
 		/// <summary>
-		/// output types (mjtCamOut bit flags)       (ncam x 1)
+		/// output types (mjtCamOutBit)              (ncam x 1)
 		/// </summary>
 		public int* cam_output;
 		/// <summary>
@@ -1798,9 +1813,17 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public int* flex_activelayers;
 		/// <summary>
-		/// passive collisions enabled               (nflex x 1)
+		/// peak adhesive stress (N/m^2)             (nflex x 1)
 		/// </summary>
-		public int* flex_passive;
+		public double* flex_adhesion;
+		/// <summary>
+		/// adhesive side: 0:both, 1:+n, 2:-n        (nflex x 1)
+		/// </summary>
+		public int* flex_adhesionside;
+		/// <summary>
+		/// enable IPC for this flex (0:no, 1:yes)   (nflex x 1)
+		/// </summary>
+		public byte* flex_ipc;
 		/// <summary>
 		/// 1: lines, 2: triangles, 3: tetrahedra    (nflex x 1)
 		/// </summary>
@@ -1814,7 +1837,9 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public int* flex_group;
 		/// <summary>
-		/// interpolation (0: vertex, 1: nodes)      (nflex x 1)
+		/// interp (0: vertex, &gt;0: vol,
+		/// &lt;
+		/// 0: shell)   (nflex x 1)
 		/// </summary>
 		public int* flex_interp;
 		/// <summary>
@@ -1822,9 +1847,13 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public int* flex_cellnum;
 		/// <summary>
-		/// first cell address; -1: not interpolated (nflex x 1)
+		/// first cell/quad address; -1: not interp  (nflex x 1)
 		/// </summary>
 		public int* flex_celladr;
+		/// <summary>
+		/// first cage-bound vert address; -1: none  (nflex x 1)
+		/// </summary>
+		public int* flex_cagevertadr;
 		/// <summary>
 		/// first node address                       (nflex x 1)
 		/// </summary>
@@ -1910,6 +1939,18 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public byte* flex_cellempty;
 		/// <summary>
+		/// shell quad diagonal split (0:0-2, 1:1-3) (nflexcell x 1)
+		/// </summary>
+		public byte* flex_cagediag;
+		/// <summary>
+		/// 4 local cage node ids per bound vertex   (nflexcagevert x 4)
+		/// </summary>
+		public int* flex_vertnode;
+		/// <summary>
+		/// 4 linear cage weights per bound vertex   (nflexcagevert x 4)
+		/// </summary>
+		public double* flex_vertweight;
+		/// <summary>
 		/// edge vertex ids (2 per edge)             (nflexedge x 2)
 		/// </summary>
 		public int* flex_edge;
@@ -1962,6 +2003,14 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public double* flexedge_invweight0;
 		/// <summary>
+		/// vertex contact quadrature weights        (nflexvert x 1)
+		/// </summary>
+		public double* flexvert_weight0;
+		/// <summary>
+		/// element contact quadrature weights       (nflexelem x 1)
+		/// </summary>
+		public double* flexelem_weight0;
+		/// <summary>
 		/// radius around primitive element          (nflex x 1)
 		/// </summary>
 		public double* flex_radius;
@@ -1977,26 +2026,6 @@ namespace Evergine.Bindings.MuJoCo
 		/// bending stiffness                        (nflexbending x 1)
 		/// </summary>
 		public double* flex_bending;
-		/// <summary>
-		/// constant metric factor row-&gt;dof address  (nefm0dof x 1)
-		/// </summary>
-		public int* efm0_dofid;
-		/// <summary>
-		/// constant metric factor row nonzeros      (nefm0dof x 1)
-		/// </summary>
-		public int* efm0_L_rownnz;
-		/// <summary>
-		/// constant metric factor row addresses     (nefm0dof x 1)
-		/// </summary>
-		public int* efm0_L_rowadr;
-		/// <summary>
-		/// constant metric factor column indices    (nefm0L x 1)
-		/// </summary>
-		public int* efm0_L_colind;
-		/// <summary>
-		/// factor of M + (dt^2+dt*d)*K_bend         (nefm0L x 1)
-		/// </summary>
-		public double* efm0_L;
 		/// <summary>
 		/// sparse factor order: vertex dof or -1    (nefmCvert x 1)
 		/// </summary>
@@ -2118,6 +2147,10 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public int* mesh_graphadr;
 		/// <summary>
+		/// hull vertex address; -1: no hull blocks  (nmesh x 1)
+		/// </summary>
+		public int* mesh_hullvertadr;
+		/// <summary>
 		/// extremum vertices in 3x3x3 directions    (nmesh x 27)
 		/// </summary>
 		public int* mesh_extrema;
@@ -2149,6 +2182,18 @@ namespace Evergine.Bindings.MuJoCo
 		/// convex graph data                        (nmeshgraph x 1)
 		/// </summary>
 		public int* mesh_graph;
+		/// <summary>
+		/// hull vertex block [start, end)           (nmeshhullvert x 2)
+		/// </summary>
+		public int* mesh_hullblk;
+		/// <summary>
+		/// 4-wide SoA neighbor coords (x4,y4,z4)    (nmeshhullblk x 12)
+		/// </summary>
+		public float* mesh_hulledge_vert;
+		/// <summary>
+		/// 4-wide neighbor local ids                (nmeshhullblk x 4)
+		/// </summary>
+		public int* mesh_hulledge_id;
 		/// <summary>
 		/// scaling applied to asset vertices        (nmesh x 3)
 		/// </summary>
@@ -2480,6 +2525,10 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public int* tendon_type;
 		/// <summary>
+		/// tension reference rule (mjtTendonRef)    (ntendon x 1)
+		/// </summary>
+		public int* tendon_tensionref;
+		/// <summary>
 		/// address of first object in tendon's path (ntendon x 1)
 		/// </summary>
 		public int* tendon_adr;
@@ -2487,6 +2536,18 @@ namespace Evergine.Bindings.MuJoCo
 		/// number of objects in tendon's path       (ntendon x 1)
 		/// </summary>
 		public int* tendon_num;
+		/// <summary>
+		/// start addr of frictional bends (-1:none) (ntendon x 1)
+		/// </summary>
+		public int* tendon_capadr;
+		/// <summary>
+		/// number of frictional bends               (ntendon x 1)
+		/// </summary>
+		public int* tendon_capnum;
+		/// <summary>
+		/// start addr in ten_Jslip (-1: none)       (ntendon x 1)
+		/// </summary>
+		public int* tendon_slipadr;
 		/// <summary>
 		/// material id for rendering                (ntendon x 1)
 		/// </summary>
@@ -2624,6 +2685,14 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public double* wrap_prm;
 		/// <summary>
+		/// capstan friction coefficient             (nwrap x 1)
+		/// </summary>
+		public double* wrap_capstan;
+		/// <summary>
+		/// tendon id of frictional bend             (ncap x 1)
+		/// </summary>
+		public int* cap_tendonid;
+		/// <summary>
 		/// transmission type (mjtTrn)               (nactuator x 1)
 		/// </summary>
 		public int* actuator_trntype;
@@ -2708,7 +2777,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public int* actuator_historyadr;
 		/// <summary>
-		/// delay time; 0: no delay                  (nactuator x 1)
+		/// delay time in seconds; 0: no delay       (nactuator x 1)
 		/// </summary>
 		public double* actuator_delay;
 		/// <summary>
@@ -2736,7 +2805,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public int* actuator_plugin;
 		/// <summary>
-		/// is force limited                         (nactuator x 1)
+		/// is force limited                        (nactuator x 1)
 		/// </summary>
 		public byte* actuator_forcelimited;
 		/// <summary>
@@ -2884,7 +2953,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public byte* text_data;
 		/// <summary>
-		/// address of text in text_data             (ntuple x 1)
+		/// address of tuple in tuple_obj*           (ntuple x 1)
 		/// </summary>
 		public int* tuple_adr;
 		/// <summary>
@@ -3103,7 +3172,13 @@ namespace Evergine.Bindings.MuJoCo
 	[StructLayout(LayoutKind.Sequential)]
 	public unsafe struct mjPreContact
 	{
+		/// <summary>
+		/// distance between nearest points; neg: penetration
+		/// </summary>
 		public double dist;
+		/// <summary>
+		/// position of contact point: midpoint between geoms
+		/// </summary>
 		public fixed double pos[3];
 		/// <summary>
 		/// contact normal of the collision
@@ -3191,7 +3266,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public fixed int vert[2];
 		/// <summary>
-		/// 0: include, 1: in gap, 2: fused, 3: no dofs, 4: passive
+		/// 0: include, 1: in gap, 2: fused, 3: no dofs
 		/// </summary>
 		public int exclude;
 		/// <summary>
@@ -3684,6 +3759,10 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public double* ten_J;
 		/// <summary>
+		/// frictional bend slip Jacobians                   (nJtenslip x 1)
+		/// </summary>
+		public double* ten_Jslip;
+		/// <summary>
 		/// tendon lengths                                   (ntendon x 1)
 		/// </summary>
 		public double* ten_length;
@@ -3695,6 +3774,14 @@ namespace Evergine.Bindings.MuJoCo
 		/// Cartesian 3D points in all paths                 (nwrap x 6)
 		/// </summary>
 		public double* wrap_xpos;
+		/// <summary>
+		/// capstan exponent mu*theta per frictional bend    (ncap x 1)
+		/// </summary>
+		public double* cap_beta;
+		/// <summary>
+		/// cumulative tail weight per frictional bend       (ncap x 1)
+		/// </summary>
+		public double* cap_weight;
 		/// <summary>
 		/// actuator lengths, one per force output           (nout x 1)
 		/// </summary>
@@ -3844,6 +3931,10 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public double* qacc_smooth;
 		/// <summary>
+		/// tendon reference tension for capstan friction    (ntendon x 1)
+		/// </summary>
+		public double* ten_tref;
+		/// <summary>
 		/// constraint force (flag ipc: incl. flex contact)  (nv x 1)
 		/// </summary>
 		public double* qfrc_constraint;
@@ -3897,11 +3988,11 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public double* efc_J;
 		/// <summary>
-		/// constraint position (equality, contact)          (nefc x 1)
+		/// constraint position (equality, limit, contact)   (nefc x 1)
 		/// </summary>
 		public double* efc_pos;
 		/// <summary>
-		/// inclusion margin (contact)                       (nefc x 1)
+		/// inclusion margin (limit, contact)                (nefc x 1)
 		/// </summary>
 		public double* efc_margin;
 		/// <summary>
@@ -4788,7 +4879,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public int priority;
 		/// <summary>
-		/// one-sided friction coefficients: slide, roll, spin
+		/// one-sided friction coefficients: slide, spin, roll
 		/// </summary>
 		public fixed double friction[3];
 		/// <summary>
@@ -5063,7 +5154,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public float bulbradius;
 		/// <summary>
-		/// intensity, in candelas
+		/// intensity, in candela
 		/// </summary>
 		public float intensity;
 		/// <summary>
@@ -5128,7 +5219,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public int priority;
 		/// <summary>
-		/// one-sided friction coefficients: slide, roll, spin
+		/// one-sided friction coefficients: slide, spin, roll
 		/// </summary>
 		public fixed double friction[3];
 		/// <summary>
@@ -5147,6 +5238,18 @@ namespace Evergine.Bindings.MuJoCo
 		/// additional contact detection buffer
 		/// </summary>
 		public double gap;
+		/// <summary>
+		/// peak adhesive stress (N/m^2)
+		/// </summary>
+		public double adhesion;
+		/// <summary>
+		/// adhesive side: 0:both, 1:+n, 2:-n
+		/// </summary>
+		public int adhesionside;
+		/// <summary>
+		/// enable IPC for this flex (0: false, 1: true)
+		/// </summary>
+		public byte ipc;
 		/// <summary>
 		/// element dimensionality
 		/// </summary>
@@ -5167,10 +5270,6 @@ namespace Evergine.Bindings.MuJoCo
 		/// mode for flex self collision
 		/// </summary>
 		public mjtFlexSelf selfcollide;
-		/// <summary>
-		/// mode for passive collisions
-		/// </summary>
-		public int passive;
 		/// <summary>
 		/// number of active element layers in 3D
 		/// </summary>
@@ -5204,7 +5303,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public double poisson;
 		/// <summary>
-		/// 1D torsion shear modulus; 0: young / (2 (1 + poisson))
+		/// shear modulus (1D torsion, 2D in-plane); 0: isotropic
 		/// </summary>
 		public double shear;
 		/// <summary>
@@ -5224,8 +5323,8 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public int elastic2d;
 		/// <summary>
-		/// experimental 3D material (mjSpec only); 0: Saint
-		/// Venant-Kirchhoff, 1: Stable Neo-Hookean
+		/// 3D material (experimental, mjSpec only);
+		/// 0: Saint Venant-Kirchhoff, 1: Stable Neo-Hookean
 		/// </summary>
 		public int elastic3d;
 		/// <summary>
@@ -5317,6 +5416,10 @@ namespace Evergine.Bindings.MuJoCo
 		/// compute sdf from mesh
 		/// </summary>
 		public byte needsdf;
+		/// <summary>
+		/// compute convex hull from mesh
+		/// </summary>
+		public byte needhull;
 		/// <summary>
 		/// maximum vertex count for the convex hull
 		/// </summary>
@@ -5680,11 +5783,11 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public mjsElement* element;
 		/// <summary>
-		/// name of geom 1
+		/// name of body 1
 		/// </summary>
 		public void* bodyname1;
 		/// <summary>
-		/// name of geom 2
+		/// name of body 2
 		/// </summary>
 		public void* bodyname2;
 		/// <summary>
@@ -5766,6 +5869,10 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public double frictionloss;
 		/// <summary>
+		/// tension reference rule for capstan friction
+		/// </summary>
+		public mjtTendonRef tensionref;
+		/// <summary>
 		/// solver reference: tendon friction
 		/// </summary>
 		public fixed double solref_friction[2];
@@ -5846,6 +5953,10 @@ namespace Evergine.Bindings.MuJoCo
 		/// turns wound on a cylinder in qpos0; nan: ordinary wrap
 		/// </summary>
 		public double turns;
+		/// <summary>
+		/// capstan friction coefficient at interior site or wrapping geom
+		/// </summary>
+		public double capstan;
 		/// <summary>
 		/// message appended to errors
 		/// </summary>
@@ -6065,7 +6176,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public double delay;
 		/// <summary>
-		/// [period, time_prev] in seconds
+		/// [period, phase] in seconds
 		/// </summary>
 		public fixed double interval[2];
 		/// <summary>
@@ -6415,11 +6526,11 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public int dataid;
 		/// <summary>
-		/// mujoco object type; mjOBJ_UNKNOWN for decor
+		/// MuJoCo object type; mjOBJ_UNKNOWN for decor
 		/// </summary>
 		public int objtype;
 		/// <summary>
-		/// mujoco object id; -1 for decor
+		/// MuJoCo object id; -1 for decor
 		/// </summary>
 		public int objid;
 		/// <summary>
@@ -6447,7 +6558,8 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public int segid;
 		/// <summary>
-		/// size parameters; multi-material flex: (radius, face offset, face count)
+		/// size parameters; multi-material flex:
+		/// (radius, face offset, face count)
 		/// </summary>
 		public fixed float size[3];
 		/// <summary>
@@ -6515,11 +6627,11 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public int id;
 		/// <summary>
-		/// position rel. to body frame
+		/// position in world frame
 		/// </summary>
 		public fixed float pos[3];
 		/// <summary>
-		/// direction rel. to body frame
+		/// direction in world frame
 		/// </summary>
 		public fixed float dir[3];
 		/// <summary>
@@ -6567,7 +6679,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public float bulbradius;
 		/// <summary>
-		/// intensity, in candelas
+		/// intensity, in candela
 		/// </summary>
 		public float intensity;
 		/// <summary>
@@ -6971,10 +7083,10 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public mjpResourceProvider* provider;
 		/// <summary>
-		/// resource arguments/hints, URI query format key=val
+		/// resource arguments/hints, URI query format
+		/// key=val
 		/// &amp;
-		/// ...
-		/// (optional)
+		/// ... (optional)
 		/// </summary>
 		public byte* args;
 	}
@@ -7029,7 +7141,13 @@ namespace Evergine.Bindings.MuJoCo
 	[StructLayout(LayoutKind.Sequential)]
 	public unsafe struct mjpDecoder
 	{
+		/// <summary>
+		/// MIME content type (optional if extension is set)
+		/// </summary>
 		public byte* content_type;
+		/// <summary>
+		/// pipe-separated extensions (optional if content_type is set)
+		/// </summary>
 		public byte* extension;
 		/// <summary>
 		/// quickly check if this decoder can handle the resource
@@ -7044,14 +7162,20 @@ namespace Evergine.Bindings.MuJoCo
 	[StructLayout(LayoutKind.Sequential)]
 	public unsafe struct mjpEncoder
 	{
+		/// <summary>
+		/// MIME content type (optional if extension is set)
+		/// </summary>
 		public byte* content_type;
+		/// <summary>
+		/// pipe-separated extensions (optional if content_type is set)
+		/// </summary>
 		public byte* extension;
 		/// <summary>
-		/// Function to encode an mjSpec and mjModel to a mjResource.
+		/// encode an mjSpec and mjModel to an mjResource
 		/// </summary>
 		public delegate* unmanaged[Cdecl]<mjSpec*, mjModel*, mjVFS*, mjResource*, long> encode;
 		/// <summary>
-		/// Function to close/free the resource.
+		/// close/free the resource
 		/// </summary>
 		public delegate* unmanaged[Cdecl]<mjResource*, void> close_resource;
 	}
@@ -7145,11 +7269,29 @@ namespace Evergine.Bindings.MuJoCo
 	[StructLayout(LayoutKind.Sequential)]
 	public unsafe struct mjSDF
 	{
+		/// <summary>
+		/// SDF plugin pointers (1 or 2; NULL entry for built-in/octree)
+		/// </summary>
 		public mjpPlugin** plugin;
+		/// <summary>
+		/// plugin instance, mesh, or geom ids (1 or 2)
+		/// </summary>
 		public int* id;
+		/// <summary>
+		/// SDF composition type
+		/// </summary>
 		public mjtSDFType type;
+		/// <summary>
+		/// translation for y = relmat*x + relpos, sdf[0] -&gt; sdf[1] (3)
+		/// </summary>
 		public double* relpos;
+		/// <summary>
+		/// rotation matrix for y = relmat*x + relpos (9)
+		/// </summary>
 		public double* relmat;
+		/// <summary>
+		/// geom types (1 or 2)
+		/// </summary>
 		public mjtGeom* geomtype;
 	}
 
@@ -7751,7 +7893,7 @@ namespace Evergine.Bindings.MuJoCo
 	public unsafe struct mjuiItemSingle
 	{
 		/// <summary>
-		/// 0: none, 1: control, 2: shift; 4: alt
+		/// 0: none, 1: control, 2: shift, 4: alt
 		/// </summary>
 		public int modifier;
 		/// <summary>
@@ -7884,7 +8026,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public int state;
 		/// <summary>
-		/// 0: none, 1: control, 2: shift; 4: alt
+		/// 0: none, 1: control, 2: shift, 4: alt
 		/// </summary>
 		public int modifier;
 		/// <summary>
@@ -8080,7 +8222,7 @@ namespace Evergine.Bindings.MuJoCo
 		/// </summary>
 		public int spec;
 		/// <summary>
-		/// output (n x nstep x size), of the field's type
+		/// output (n x nstep x size), of the field's type; n: nid or nsim
 		/// </summary>
 		public void* buf;
 	}
